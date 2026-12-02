@@ -1,0 +1,804 @@
+<!DOCTYPE html><html class="dark" lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"tertiary-fixed":"#ffddb4","on-primary":"#003640","on-primary-fixed-variant":"#004e5c","on-tertiary-container":"#563600","primary-container":"#12b8d5","surface-tint":"#4cd7f5","on-secondary":"#003731","secondary-fixed":"#70f8e4","surface-container-highest":"#2b3545","error":"#ffb4ab","primary-fixed-dim":"#4cd7f5","secondary-container":"#02b4a2","tertiary-fixed-dim":"#ffb955","outline":"#869397","surface":"#091422","surface-container-low":"#111c2a","on-surface-variant":"#bcc9cd","tertiary":"#ffb955","error-container":"#93000a","on-tertiary-fixed":"#291800","surface-container":"#16202f","inverse-surface":"#d8e3f7","surface-dim":"#091422","surface-container-high":"#202b39","tertiary-container":"#e5980f","on-error":"#690005","on-primary-container":"#004450","on-secondary-fixed-variant":"#005048","on-tertiary":"#452b00","on-secondary-container":"#003f38","on-background":"#d8e3f7","outline-variant":"#3d494c","on-secondary-fixed":"#00201c","on-primary-fixed":"#001f26","surface-bright":"#2f3a49","on-tertiary-fixed-variant":"#633f00","inverse-on-surface":"#273140","primary-fixed":"#aaedff","secondary":"#4fdbc8","on-surface":"#d8e3f7","inverse-primary":"#006879","primary":"#4cd7f5","surface-container-lowest":"#040f1c","secondary-fixed-dim":"#4fdbc8","surface-variant":"#2b3545","on-error-container":"#ffdad6","background":"#091422"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"space-xl":"2rem",margin:"1rem","space-md":"1rem",gutter:"1rem","space-xs":"0.25rem","gutter-desktop":"1.25rem","margin-desktop":"2rem","space-sm":"0.5rem","space-lg":"1.5rem"},fontFamily:{"body-md":["Inter"],"telemetry-lg":["JetBrains Mono"],"display-lg-mobile":["Plus Jakarta Sans"],"telemetry-sm":["JetBrains Mono"],"body-sm":["Inter"],"title-sm":["Inter"],"headline-md":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"badge-label":["Plus Jakarta Sans"],"display-lg":["Plus Jakarta Sans"],"telemetry-md":["JetBrains Mono"],"body-lg":["Inter"],"headline-xl":["Plus Jakarta Sans"]},fontSize:{"body-md":["14px",{lineHeight:"20px",letterSpacing:"0em",fontWeight:"400"}],"telemetry-lg":["24px",{lineHeight:"28px",letterSpacing:"-0.02em",fontWeight:"700"}],"display-lg-mobile":["30px",{lineHeight:"36px",letterSpacing:"-0.02em",fontWeight:"700"}],"telemetry-sm":["11px",{lineHeight:"14px",letterSpacing:"0.04em",fontWeight:"500"}],"body-sm":["12px",{lineHeight:"16px",letterSpacing:"0em",fontWeight:"400"}],"title-sm":["15px",{lineHeight:"20px",letterSpacing:"0em",fontWeight:"600"}],"headline-md":["18px",{lineHeight:"24px",letterSpacing:"-0.01em",fontWeight:"600"}],"headline-lg":["22px",{lineHeight:"28px",letterSpacing:"-0.015em",fontWeight:"600"}],"badge-label":["11px",{lineHeight:"12px",letterSpacing:"0.06em",fontWeight:"700"}],"display-lg":["40px",{lineHeight:"48px",letterSpacing:"-0.03em",fontWeight:"700"}],"telemetry-md":["14px",{lineHeight:"18px",letterSpacing:"0.01em",fontWeight:"500"}],"body-lg":["16px",{lineHeight:"24px",letterSpacing:"-0.005em",fontWeight:"400"}],"headline-xl":["28px",{lineHeight:"34px",letterSpacing:"-0.02em",fontWeight:"700"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low/80 backdrop-blur-xl z-50 flex flex-col justify-between p-space-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col gap-space-lg"><div class="flex items-center gap-space-sm px-space-xs"><img src="https://lh3.googleusercontent.com/aida/ALJJyrADAPgAqrWy5x32bm-j4069T-c9dJ7hE_B_nTjFsZbaJzB7lRCioBa-ysJT-jsYFKEqNgLWCVap7wj-tlQImydJRFYNF3ai__yBBDfYy_VPaD-uFRgkk--cnHgPprUROTP0ruz1bp2jo5TYr-DFiSZ6L_SIs2pyqoptpmIpDwaGcmz9km5lddGapcw2dap27y_GPPa5S3V2SKexB9MpiQVIb9PAtfN_DEaf_wLA2zNp" alt="Odisha Road Intelligence Logo" class="w-10 h-10 object-contain rounded-lg shadow-sm"><div class="flex flex-col"><span class="font-headline-md text-headline-md text-on-surface leading-tight tracking-tight uppercase">ODISHA ROAD</span><span class="font-badge-label text-badge-label text-primary tracking-widest uppercase">AI Traffic &amp; Emergency Ops</span></div></div><div class="px-space-xs"><div class="flex items-center justify-between p-space-xs px-space-sm rounded-lg bg-surface-container-high/60 backdrop-blur-md"><div class="flex items-center gap-space-xs"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span></span><span class="font-telemetry-sm text-telemetry-sm text-secondary uppercase">Active Node: 01</span></div><span class="font-telemetry-sm text-telemetry-sm text-on-surface-variant">v4.2.0-ST</span></div></div><nav class="flex flex-col gap-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-headline-md text-headline-md"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="intelligent-traffic-overview" href="#"><span>Overview</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="live-traffic-monitoring" href="#"><span>Live Traffic Monitoring</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="ai-camera-network" href="#"><span>AI Camera Network</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="traffic-intelligence" href="#"><span>Traffic Intelligence</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="accident-detection" href="#"><span>Accident Detection</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="smart-route-planner" href="#"><span>Smart Route Planner</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="emergency-response-desk" href="#"><span>Emergency Response Desk</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md bg-primary-container text-on-primary-container font-headline-md text-headline-md" data-path="analytics-reports" href="#"><span>Analytics &amp; Reports</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="settings-administration" href="#"><span>Settings &amp; Administration</span></a></nav></div><div class="flex flex-col gap-space-sm pt-space-md"><div class="p-space-sm rounded-xl bg-surface-container/70 backdrop-blur-lg flex items-center justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-sm"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBJ-_Lk7rIVZq-WPrSfBsY7snAzJ8RWrk4ge2ZSjFThtftOYteYabgFJ7bpYRgIhOx7cuvsNGjdmRI4lkpWn_tHDoS5P6nKp9J7iD_KDRiIT93KOmojHDpoaH7TOC_UhdijIf368-te6YdSUVcREchWkSi1r8zQ1F-ugE72T1c7N6KQP6lHTziQOT2Vp8UKQ1l8UC6uvVVwN2O3QSmOOxrw7Yo-loXKH5VHcZH6vcTC"><div class="flex flex-col"><span class="font-title-sm text-title-sm text-on-surface">Rajesh S.</span><span class="font-telemetry-sm text-telemetry-sm text-secondary">Chief Operator</span></div></div><span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-on-surface">more_vert</span></div><div class="flex items-center justify-between px-space-xs font-telemetry-sm text-telemetry-sm text-on-surface-variant"><span>Command Center On-Duty</span><span class="flex items-center gap-space-xs text-secondary"><span class="h-1.5 w-1.5 rounded-full bg-secondary"></span>99.8% Core</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/80 backdrop-blur-xl z-40 flex items-center justify-between px-gutter-desktop shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-primary text-title-sm">location_on</span><div class="relative"><select class="appearance-none bg-surface-container-high text-on-surface font-title-sm text-title-sm pl-space-sm pr-space-xl py-space-xs rounded-lg cursor-pointer focus:outline-none" fdprocessedid="os1tz"><option>Bhubaneswar Smart Pilot (Primary)</option><option>Cuttack Metro Corridor</option><option>Bhubaneswar–Puri Expressway</option></select><span class="material-symbols-outlined absolute right-space-xs top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant text-body-sm">arrow_drop_down</span></div></div><div class="hidden xl:flex items-center gap-space-xs px-space-sm py-space-xs rounded-full bg-surface-container-high/50 backdrop-blur-sm"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span></span><span class="font-telemetry-sm text-telemetry-sm text-secondary uppercase">DEMO SIMULATION ACTIVE • WebSocket Connected (99.8% uptime)</span></div></div><div class="flex items-center gap-space-md"><div class="relative hidden lg:block w-72"><span class="material-symbols-outlined absolute left-space-sm top-1/2 -translate-y-1/2 text-on-surface-variant text-body-md">search</span><input class="w-full bg-surface-container-high/80 text-on-surface placeholder:text-on-surface-variant pl-space-xl pr-space-sm py-space-xs rounded-lg font-body-sm text-body-sm focus:outline-none" placeholder="Search junction, camera ID, incident #..." type="text" fdprocessedid="25tey"></div><div class="flex items-center gap-space-xs px-space-sm py-space-xs bg-surface-container-low rounded-lg font-telemetry-sm text-telemetry-sm text-on-surface-variant"><span class="material-symbols-outlined text-primary text-body-md">schedule</span><span id="live-telemetry-clock">02 Dec 2026 | 07:11:23 IST</span></div><button class="relative p-space-xs text-on-surface-variant hover:text-on-surface transition-colors" fdprocessedid="7kohks"><span class="material-symbols-outlined">notifications</span><span class="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-error text-on-error font-badge-label text-badge-label">3</span></button><button class="p-space-xs text-on-surface-variant hover:text-on-surface transition-colors rounded-lg bg-surface-container-high" id="theme-toggle" fdprocessedid="7ok5ant"><span class="material-symbols-outlined text-body-lg dark:hidden">dark_mode</span><span class="material-symbols-outlined text-body-lg hidden dark:block">light_mode</span></button><div class="flex items-center gap-space-xs pl-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBJ-_Lk7rIVZq-WPrSfBsY7snAzJ8RWrk4ge2ZSjFThtftOYteYabgFJ7bpYRgIhOx7cuvsNGjdmRI4lkpWn_tHDoS5P6nKp9J7iD_KDRiIT93KOmojHDpoaH7TOC_UhdijIf368-te6YdSUVcREchWkSi1r8zQ1F-ugE72T1c7N6KQP6lHTziQOT2Vp8UKQ1l8UC6uvVVwN2O3QSmOOxrw7Yo-loXKH5VHcZH6vcTC"><div class="hidden md:flex flex-col text-left"><span class="font-title-sm text-title-sm text-on-surface leading-none">Rajesh S.</span><span class="font-telemetry-sm text-telemetry-sm text-on-surface-variant leading-none mt-1">Chief Operator</span></div></div></div></header><main class="relative pt-16 bg-surface min-h-screen w-full px-gutter-desktop"><div class="flex flex-col w-full pb-space-xl">
+<!-- Top Level Ribbon & Governance Header -->
+<div class="flex flex-col gap-space-md mb-space-lg">
+<!-- Subtitle / Eyebrow pill -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-surface-container-high text-primary font-badge-label text-badge-label tracking-widest uppercase shadow-sm">
+<span class="h-1.5 w-1.5 rounded-full bg-primary animate-pulse"></span>
+          URBAN TRAFFIC TELEMETRY &amp; INCIDENT AUDIT • MUNICIPAL GOVERNANCE SUITE
+        </span>
+<span class="text-outline-variant font-telemetry-sm text-telemetry-sm">/</span>
+<span class="font-telemetry-sm text-telemetry-sm text-on-surface-variant uppercase">Pilot Zone: Bhubaneswar Metro Node 01</span>
+</div>
+<div class="flex items-center gap-space-xs font-telemetry-sm text-telemetry-sm text-on-surface-variant bg-surface-container px-space-sm py-1 rounded-lg shadow-sm">
+<span class="material-symbols-outlined text-secondary text-body-sm">sync</span>
+<span>Auto-Sync: Mon 06:00 IST → Odisha Police HQ &amp; OSRTC</span>
+</div>
+</div>
+<!-- Main Title & Narrative Description -->
+<div class="flex flex-col xl:flex-row xl:items-end justify-between gap-space-md">
+<div>
+<h1 class="font-display-lg text-headline-xl lg:text-display-lg text-on-surface tracking-tight font-bold">
+          Analytics &amp; Incident Intelligence Reports
+        </h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-4xl mt-1 leading-relaxed">
+          Historical safety trend analysis, accident cluster heatmaps, AI detection accuracy audits, and 108/112 emergency response SLA tracking across the Bhubaneswar twin-city corridor network.
+        </p>
+</div>
+<!-- Quick Operational Action Buttons -->
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface font-title-sm text-title-sm transition-all shadow-sm" id="btn-export-raw" fdprocessedid="qewcph">
+<span class="material-symbols-outlined text-body-lg text-primary">database</span>
+<span>Export Data (CSV / JSON)</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-primary text-on-primary font-title-sm text-title-sm font-semibold hover:bg-primary-fixed-dim transition-all shadow-lg shadow-primary/20" id="btn-gen-report" fdprocessedid="04ei4e">
+<span class="material-symbols-outlined text-body-lg">download</span>
+<span>Generate Comprehensive Report</span>
+</button>
+</div>
+</div>
+<!-- Filter & Scope Controls Bar -->
+<div class="p-space-sm rounded-xl bg-surface-container/70 backdrop-blur-xl flex flex-wrap items-center justify-between gap-space-md shadow-sm">
+<div class="flex flex-wrap items-center gap-space-sm">
+<!-- Date Selector Dropdown -->
+<div class="flex items-center gap-space-xs bg-surface-container-high px-space-sm py-space-xs rounded-lg shadow-sm">
+<span class="material-symbols-outlined text-primary text-body-md">calendar_today</span>
+<select class="bg-transparent text-on-surface font-title-sm text-title-sm cursor-pointer focus:outline-none pr-space-xs" fdprocessedid="qz1wco">
+<option class="bg-surface-container-high text-on-surface">Last 30 Days (01 Nov - 01 Dec 2026)</option>
+<option class="bg-surface-container-high text-on-surface">Last 7 Days (24 Nov - 01 Dec 2026)</option>
+<option class="bg-surface-container-high text-on-surface">Q3 FY2026-27 Comprehensive</option>
+<option class="bg-surface-container-high text-on-surface">Year to Date (YTD 2026)</option>
+</select>
+</div>
+<!-- Corridor Filter Pills -->
+<div class="flex items-center gap-1 bg-surface-container-lowest p-1 rounded-lg">
+<button class="px-space-sm py-1 rounded bg-primary-container text-on-primary-container font-title-sm text-body-sm font-medium" fdprocessedid="zlnxel">All Corridors</button>
+<button class="px-space-sm py-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-title-sm text-body-sm transition-colors" fdprocessedid="ct77xj">NH-16 Flyover</button>
+<button class="px-space-sm py-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-title-sm text-body-sm transition-colors" fdprocessedid="1m27ai">Janpath Corridor</button>
+<button class="px-space-sm py-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-title-sm text-body-sm transition-colors" fdprocessedid="1qm0m1">Cuttack-Puri Bypass</button>
+</div>
+<!-- Shift Filter -->
+<div class="flex items-center gap-space-xs bg-surface-container-high px-space-sm py-space-xs rounded-lg shadow-sm">
+<span class="material-symbols-outlined text-on-surface-variant text-body-md">schedule</span>
+<select class="bg-transparent text-on-surface font-body-sm text-body-sm cursor-pointer focus:outline-none" fdprocessedid="an5us9">
+<option class="bg-surface-container-high text-on-surface">All Shifts (24/7 Consolidated)</option>
+<option class="bg-surface-container-high text-on-surface">Morning Peak (08:00 - 12:00)</option>
+<option class="bg-surface-container-high text-on-surface">Evening Rush (17:00 - 21:30)</option>
+<option class="bg-surface-container-high text-on-surface">Night Corridor (22:00 - 05:00)</option>
+</select>
+</div>
+</div>
+<!-- Quick Metrics Summary Badge -->
+<div class="flex items-center gap-space-sm text-on-surface-variant font-telemetry-sm text-telemetry-sm">
+<span class="flex items-center gap-1">
+<span class="h-2 w-2 rounded-full bg-secondary"></span>
+<span>190 Edge Video Streams Analyzed</span>
+</span>
+<span class="text-outline-variant">|</span>
+<span class="text-secondary font-semibold">100% In-Spec Audit Status</span>
+</div>
+</div>
+</div>
+<!-- KPI Cards Grid (4 Columns) -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-md mb-space-lg">
+<!-- Card 1: Emergency Response SLA -->
+<div class="p-space-md rounded-xl bg-surface-container/80 backdrop-blur-xl flex flex-col justify-between shadow-md relative overflow-hidden group hover:bg-surface-container transition-all">
+<div class="absolute -right-8 -top-8 w-24 h-24 rounded-full bg-secondary/10 blur-xl group-hover:bg-secondary/20 transition-all pointer-events-none"></div>
+<div>
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-telemetry-sm text-telemetry-sm text-secondary uppercase tracking-wider font-semibold">GOLDEN HOUR RESPONSE SLA</span>
+<span class="material-symbols-outlined text-secondary text-headline-md">ambulance</span>
+</div>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-telemetry-lg text-display-lg text-on-surface font-bold tracking-tight">3.8</span>
+<span class="font-title-sm text-title-sm text-secondary">min</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Avg Verification-to-Dispatch SLA</span>
+</div>
+<div class="mt-space-md pt-space-xs flex flex-col gap-1.5">
+<div class="flex items-center justify-between text-telemetry-sm font-telemetry-sm">
+<span class="text-secondary font-semibold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-body-sm">trending_down</span> -42% vs 2025 Baseline
+          </span>
+<span class="text-on-surface-variant">Target: &lt; 4.0 Min</span>
+</div>
+<!-- Progress bar -->
+<div class="w-full bg-surface-container-highest rounded-full h-1.5 overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 94.6%"></div>
+</div>
+<span class="font-telemetry-sm text-telemetry-sm text-on-surface-variant">94.6% within critical 4-min target window</span>
+</div>
+</div>
+<!-- Card 2: Total Incidents -->
+<div class="p-space-md rounded-xl bg-surface-container/80 backdrop-blur-xl flex flex-col justify-between shadow-md relative overflow-hidden group hover:bg-surface-container transition-all">
+<div class="absolute -right-8 -top-8 w-24 h-24 rounded-full bg-primary/10 blur-xl group-hover:bg-primary/20 transition-all pointer-events-none"></div>
+<div>
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-telemetry-sm text-telemetry-sm text-primary uppercase tracking-wider font-semibold">VERIFIED INCIDENT LOGS</span>
+<span class="material-symbols-outlined text-primary text-headline-md">minor_crash</span>
+</div>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-telemetry-lg text-display-lg text-on-surface font-bold tracking-tight">142</span>
+<span class="font-telemetry-sm text-telemetry-sm text-on-surface-variant">Total (30D)</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">18 Critical • 46 Moderate • 78 Minor</span>
+</div>
+<div class="mt-space-md pt-space-xs flex flex-col gap-1.5">
+<div class="flex items-center justify-between text-telemetry-sm font-telemetry-sm">
+<span class="text-primary font-semibold">89.4% AI-First Detected</span>
+<span class="text-on-surface-variant">10.6% 112 Call-In</span>
+</div>
+<div class="w-full bg-surface-container-highest rounded-full h-1.5 overflow-hidden flex">
+<div class="bg-primary h-full" style="width: 89.4%"></div>
+<div class="bg-outline-variant h-full" style="width: 10.6%"></div>
+</div>
+<span class="font-telemetry-sm text-telemetry-sm text-on-surface-variant">Autonomous alerts pre-date public emergency calls</span>
+</div>
+</div>
+<!-- Card 3: AI Model Accuracy & F1-Score -->
+<div class="p-space-md rounded-xl bg-surface-container/80 backdrop-blur-xl flex flex-col justify-between shadow-md relative overflow-hidden group hover:bg-surface-container transition-all">
+<div class="absolute -right-8 -top-8 w-24 h-24 rounded-full bg-secondary-container/10 blur-xl group-hover:bg-secondary-container/20 transition-all pointer-events-none"></div>
+<div>
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-telemetry-sm text-telemetry-sm text-secondary-fixed uppercase tracking-wider font-semibold">CV ACCURACY &amp; PRECISION</span>
+<span class="material-symbols-outlined text-secondary-fixed text-headline-md">psychology</span>
+</div>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-telemetry-lg text-display-lg text-on-surface font-bold tracking-tight">96.2%</span>
+<span class="font-title-sm text-title-sm text-secondary-fixed">F1</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">YOLOv8 + Spatial Vector Precision</span>
+</div>
+<div class="mt-space-md pt-space-xs flex flex-col gap-1.5">
+<div class="flex items-center justify-between text-telemetry-sm font-telemetry-sm">
+<span class="text-secondary font-semibold">+2.1% Post TensorRT Opt</span>
+<span class="text-on-surface-variant">Recall: 97.4%</span>
+</div>
+<div class="w-full bg-surface-container-highest rounded-full h-1.5 overflow-hidden">
+<div class="bg-secondary-fixed h-full rounded-full" style="width: 96.2%"></div>
+</div>
+<span class="font-telemetry-sm text-telemetry-sm text-on-surface-variant">False Positive Rate suppressed to 1.8%</span>
+</div>
+</div>
+<!-- Card 4: Congestion & Delay Mitigation -->
+<div class="p-space-md rounded-xl bg-surface-container/80 backdrop-blur-xl flex flex-col justify-between shadow-md relative overflow-hidden group hover:bg-surface-container transition-all">
+<div class="absolute -right-8 -top-8 w-24 h-24 rounded-full bg-tertiary/10 blur-xl group-hover:bg-tertiary/20 transition-all pointer-events-none"></div>
+<div>
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-telemetry-sm text-telemetry-sm text-tertiary uppercase tracking-wider font-semibold">PEAK DELAY MITIGATION</span>
+<span class="material-symbols-outlined text-tertiary text-headline-md">eco</span>
+</div>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-telemetry-lg text-display-lg text-on-surface font-bold tracking-tight">-14.8%</span>
+<span class="font-title-sm text-title-sm text-tertiary">delay</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">~18,400 Vehicle-Hours Saved / Wk</span>
+</div>
+<div class="mt-space-md pt-space-xs flex flex-col gap-1.5">
+<div class="flex items-center justify-between text-telemetry-sm font-telemetry-sm">
+<span class="text-tertiary font-semibold">4.2 Tons CO² Avoided</span>
+<span class="text-on-surface-variant">Bhubaneswar Grid</span>
+</div>
+<div class="w-full bg-surface-container-highest rounded-full h-1.5 overflow-hidden">
+<div class="bg-tertiary h-full rounded-full" style="width: 78%"></div>
+</div>
+<span class="font-telemetry-sm text-telemetry-sm text-on-surface-variant">Adaptive retiming active on 42 junctions</span>
+</div>
+</div>
+</div>
+<!-- Center Main Analytics Grid: 7fr / 5fr -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg mb-space-lg">
+<!-- LEFT COLUMN (7 Cols): Visual Trend Charts & Arterial Matrix -->
+<div class="xl:col-span-7 flex flex-col gap-space-lg">
+<!-- Chart 1: 30-Day Incident & Response Time Trajectory -->
+<div class="p-space-lg rounded-xl bg-surface-container/80 backdrop-blur-xl shadow-md flex flex-col gap-space-md">
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<div>
+<div class="flex items-center gap-space-xs">
+<span class="h-2 w-2 rounded-full bg-primary"></span>
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold">
+                Weekly Incident Severity vs. Emergency Dispatch SLA
+              </h2>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              Correlating crash counts with 108 CAD ambulance dispatch speeds over the 30-day reporting window
+            </p>
+</div>
+<!-- Chart Legend -->
+<div class="flex flex-wrap items-center gap-space-sm font-telemetry-sm text-telemetry-sm">
+<span class="flex items-center gap-1">
+<span class="h-2.5 w-2.5 rounded-sm bg-error"></span> Critical (P1)
+            </span>
+<span class="flex items-center gap-1">
+<span class="h-2.5 w-2.5 rounded-sm bg-tertiary"></span> Moderate (P2)
+            </span>
+<span class="flex items-center gap-1">
+<span class="h-2.5 w-2.5 rounded-sm bg-secondary"></span> Minor (P3)
+            </span>
+<span class="flex items-center gap-1 text-primary">
+<span class="h-0.5 w-3 bg-primary inline-block"></span> Dispatch SLA (Min)
+            </span>
+</div>
+</div>
+<!-- SVG Line & Bar Combo Chart -->
+<div class="w-full h-72 relative bg-surface-container-lowest/50 rounded-lg p-space-sm flex flex-col justify-between">
+<!-- Policy Milestone Callout Overlay -->
+<div class="absolute left-2/5 top-3 -translate-x-1/2 z-10 bg-surface-container-high/90 backdrop-blur-md px-space-sm py-1 rounded-md shadow-md flex items-center gap-1 text-telemetry-sm font-telemetry-sm">
+<span class="material-symbols-outlined text-primary text-body-sm">bolt</span>
+<span class="text-on-surface">12 Nov: Green Wave Active (NH-16)</span>
+</div>
+<svg class="w-full h-56" fill="none" preserveAspectRatio="none" viewBox="0 0 600 220">
+<defs>
+<linearGradient id="primaryGlow" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#4cd7f5" stop-opacity="0.35"></stop>
+<stop offset="100%" stop-color="#4cd7f5" stop-opacity="0.0"></stop>
+</linearGradient>
+</defs>
+<!-- Horizontal Guide Lines -->
+<line stroke="#3d494c" stroke-dasharray="3 3" stroke-opacity="0.3" x1="30" x2="580" y1="30" y2="30"></line>
+<line stroke="#3d494c" stroke-dasharray="3 3" stroke-opacity="0.3" x1="30" x2="580" y1="80" y2="80"></line>
+<line stroke="#3d494c" stroke-dasharray="3 3" stroke-opacity="0.3" x1="30" x2="580" y1="130" y2="130"></line>
+<line stroke="#3d494c" stroke-opacity="0.5" x1="30" x2="580" y1="180" y2="180"></line>
+<!-- Milestone Vertical Guideline -->
+<line stroke="#4cd7f5" stroke-dasharray="4 4" stroke-opacity="0.4" stroke-width="1.5" x1="245" x2="245" y1="20" y2="180"></line>
+<!-- Stacked Bars: Week 1 (x: 80) -->
+<g class="transition-all hover:opacity-80">
+<rect fill="#4fdbc8" height="30" rx="1" width="20" x="70" y="150"></rect>
+<rect fill="#ffb955" height="32" rx="1" width="20" x="70" y="118"></rect>
+<rect fill="#ffb4ab" height="18" rx="1" width="20" x="70" y="100"></rect>
+</g>
+<!-- Stacked Bars: Week 2 (x: 180) -->
+<g class="transition-all hover:opacity-80">
+<rect fill="#4fdbc8" height="35" rx="1" width="20" x="170" y="145"></rect>
+<rect fill="#ffb955" height="23" rx="1" width="20" x="170" y="122"></rect>
+<rect fill="#ffb4ab" height="12" rx="1" width="20" x="170" y="110"></rect>
+</g>
+<!-- Stacked Bars: Week 3 (x: 290) -->
+<g class="transition-all hover:opacity-80">
+<rect fill="#4fdbc8" height="24" rx="1" width="20" x="280" y="156"></rect>
+<rect fill="#ffb955" height="18" rx="1" width="20" x="280" y="138"></rect>
+<rect fill="#ffb4ab" height="8" rx="1" width="20" x="280" y="130"></rect>
+</g>
+<!-- Stacked Bars: Week 4 (x: 400) -->
+<g class="transition-all hover:opacity-80">
+<rect fill="#4fdbc8" height="20" rx="1" width="20" x="390" y="160"></rect>
+<rect fill="#ffb955" height="14" rx="1" width="20" x="390" y="146"></rect>
+<rect fill="#ffb4ab" height="6" rx="1" width="20" x="390" y="140"></rect>
+</g>
+<!-- Stacked Bars: Week 5 (x: 510) -->
+<g class="transition-all hover:opacity-80">
+<rect fill="#4fdbc8" height="16" rx="1" width="20" x="500" y="164"></rect>
+<rect fill="#ffb955" height="10" rx="1" width="20" x="500" y="154"></rect>
+<rect fill="#ffb4ab" height="4" rx="1" width="20" x="500" y="150"></rect>
+</g>
+<!-- Area fill under SLA line -->
+<polygon fill="url(#primaryGlow)" points="80,55 180,72 290,118 400,135 510,146 510,180 80,180"></polygon>
+<!-- Trend Line (Dispatch SLA descending: 5.4m -> 3.4m) -->
+<path d="M 80,55 L 180,72 L 290,118 L 400,135 L 510,146" stroke="#4cd7f5" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path>
+<!-- Interactive Line Nodes -->
+<circle cx="80" cy="55" fill="#091422" r="4.5" stroke="#4cd7f5" stroke-width="2.5"></circle>
+<circle cx="180" cy="72" fill="#091422" r="4.5" stroke="#4cd7f5" stroke-width="2.5"></circle>
+<circle cx="290" cy="118" fill="#091422" r="4.5" stroke="#4cd7f5" stroke-width="2.5"></circle>
+<circle cx="400" cy="135" fill="#091422" r="4.5" stroke="#4cd7f5" stroke-width="2.5"></circle>
+<circle cx="510" cy="146" fill="#091422" r="4.5" stroke="#4cd7f5" stroke-width="2.5"></circle>
+<!-- SLA Node Values -->
+<text fill="#4cd7f5" font-family="JetBrains Mono" font-size="10" font-weight="bold" x="75" y="45">5.4m</text>
+<text fill="#4cd7f5" font-family="JetBrains Mono" font-size="10" font-weight="bold" x="175" y="62">4.8m</text>
+<text fill="#4cd7f5" font-family="JetBrains Mono" font-size="10" font-weight="bold" x="285" y="108">3.9m</text>
+<text fill="#4cd7f5" font-family="JetBrains Mono" font-size="10" font-weight="bold" x="395" y="125">3.6m</text>
+<text fill="#4cd7f5" font-family="JetBrains Mono" font-size="10" font-weight="bold" x="505" y="136">3.4m</text>
+</svg>
+<!-- Axis Labels -->
+<div class="flex justify-between px-space-md text-telemetry-sm font-telemetry-sm text-on-surface-variant border-t border-outline-variant/30 pt-1">
+<span>W1: Nov 01-07</span>
+<span>W2: Nov 08-14</span>
+<span>W3: Nov 15-21</span>
+<span>W4: Nov 22-28</span>
+<span class="text-primary font-semibold">Current: Nov 29-Dec 01</span>
+</div>
+</div>
+</div>
+<!-- Chart 2: Corridor Congestion & Average Speed Heat Matrix -->
+<div class="p-space-lg rounded-xl bg-surface-container/80 backdrop-blur-xl shadow-md flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold">
+              Arterial Performance &amp; Congestion Index
+            </h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Telemetry velocity benchmarks and incident densities across 6 surveyed urban segments
+            </p>
+</div>
+<span class="px-space-sm py-1 bg-surface-container-high rounded text-telemetry-sm font-telemetry-sm text-primary">
+            Aggregated VMT: 1.2M km
+          </span>
+</div>
+<!-- Arterial Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead>
+<tr class="bg-surface-container-lowest/80 text-on-surface-variant font-telemetry-sm text-telemetry-sm uppercase tracking-wider">
+<th class="py-space-sm px-space-md rounded-l-lg">Corridor &amp; Sub-Zone</th>
+<th class="py-space-sm px-space-sm">Avg Speed</th>
+<th class="py-space-sm px-space-sm">Velocity Delta</th>
+<th class="py-space-sm px-space-sm">Delay Index</th>
+<th class="py-space-sm px-space-sm">Incidents</th>
+<th class="py-space-sm px-space-md rounded-r-lg text-right">Flow Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container-high">
+<tr class="hover:bg-surface-container-high/40 transition-colors">
+<td class="py-space-sm px-space-md font-medium text-on-surface">
+<div class="flex items-center gap-space-xs">
+<span class="h-2 w-2 rounded-full bg-tertiary"></span>
+<span>NH-16 Khandagiri Flyover</span>
+</div>
+</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm font-semibold">32 km/h</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm text-secondary">+14%</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm text-tertiary font-bold">1.42</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm">38</td>
+<td class="py-space-sm px-space-md text-right">
+<span class="px-space-xs py-0.5 rounded bg-tertiary/20 text-tertiary font-badge-label text-badge-label">MODERATE</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high/40 transition-colors">
+<td class="py-space-sm px-space-md font-medium text-on-surface">
+<div class="flex items-center gap-space-xs">
+<span class="h-2 w-2 rounded-full bg-error"></span>
+<span>Rasulgarh Inter-Corridor Gateway</span>
+</div>
+</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm font-semibold">24 km/h</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm text-secondary">+8%</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm text-error font-bold">1.85</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm">44</td>
+<td class="py-space-sm px-space-md text-right">
+<span class="px-space-xs py-0.5 rounded bg-error-container text-on-error font-badge-label text-badge-label">CHOKEPOINT</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high/40 transition-colors">
+<td class="py-space-sm px-space-md font-medium text-on-surface">
+<div class="flex items-center gap-space-xs">
+<span class="h-2 w-2 rounded-full bg-tertiary"></span>
+<span>Jayadev Vihar Junction</span>
+</div>
+</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm font-semibold">29 km/h</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm text-secondary">+19%</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm text-tertiary font-bold">1.30</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm">26</td>
+<td class="py-space-sm px-space-md text-right">
+<span class="px-space-xs py-0.5 rounded bg-tertiary/20 text-tertiary font-badge-label text-badge-label">MODERATE</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high/40 transition-colors">
+<td class="py-space-sm px-space-md font-medium text-on-surface">
+<div class="flex items-center gap-space-xs">
+<span class="h-2 w-2 rounded-full bg-primary"></span>
+<span>Janpath Expressway</span>
+</div>
+</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm font-semibold">41 km/h</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm text-secondary">+28%</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm text-primary font-bold">1.08</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm">12</td>
+<td class="py-space-sm px-space-md text-right">
+<span class="px-space-xs py-0.5 rounded bg-primary-container text-on-primary font-badge-label text-badge-label">OPTIMAL</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high/40 transition-colors">
+<td class="py-space-sm px-space-md font-medium text-on-surface">
+<div class="flex items-center gap-space-xs">
+<span class="h-2 w-2 rounded-full bg-primary"></span>
+<span>Nandankanan Road / Patia</span>
+</div>
+</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm font-semibold">38 km/h</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm text-secondary">+22%</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm text-primary font-bold">1.14</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm">15</td>
+<td class="py-space-sm px-space-md text-right">
+<span class="px-space-xs py-0.5 rounded bg-primary-container text-on-primary font-badge-label text-badge-label">OPTIMAL</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high/40 transition-colors">
+<td class="py-space-sm px-space-md font-medium text-on-surface">
+<div class="flex items-center gap-space-xs">
+<span class="h-2 w-2 rounded-full bg-primary"></span>
+<span>Cuttack-Puri Bypass Link</span>
+</div>
+</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm font-semibold">45 km/h</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm text-secondary">+11%</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm text-primary font-bold">1.05</td>
+<td class="py-space-sm px-space-sm font-telemetry-sm text-telemetry-sm">7</td>
+<td class="py-space-sm px-space-md text-right">
+<span class="px-space-xs py-0.5 rounded bg-primary-container text-on-primary font-badge-label text-badge-label">OPTIMAL</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN (5 Cols): AI Diagnostics, Blackspot Clusters & SLA Distribution -->
+<div class="xl:col-span-5 flex flex-col gap-space-lg">
+<!-- Card A: AI Model Diagnostics & Confusion Matrix Summary -->
+<div class="p-space-lg rounded-xl bg-surface-container/80 backdrop-blur-xl shadow-md flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-headline-md">memory</span>
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold">AI Diagnostics &amp; Edge Health</h2>
+</div>
+<span class="px-space-sm py-0.5 rounded-full bg-secondary-container/20 text-secondary font-telemetry-sm text-telemetry-sm">
+            YOLOv8-Traffic-v4
+          </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Statistical validation from 142 collision inferences evaluated across 190 high-definition road cameras.
+        </p>
+<!-- Confusion Matrix Grid -->
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="p-space-sm rounded-lg bg-surface-container-high/60 flex flex-col">
+<span class="font-telemetry-sm text-telemetry-sm text-secondary font-medium">True Positives (TP)</span>
+<span class="font-telemetry-lg text-telemetry-lg text-on-surface font-bold mt-1">138</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Accidents verified valid</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-high/60 flex flex-col">
+<span class="font-telemetry-sm text-telemetry-sm text-tertiary font-medium">False Positives (FP)</span>
+<span class="font-telemetry-lg text-telemetry-lg text-on-surface font-bold mt-1">4</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Water / shadow reflections</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-high/60 flex flex-col">
+<span class="font-telemetry-sm text-telemetry-sm text-primary font-medium">False Negatives (FN)</span>
+<span class="font-telemetry-lg text-telemetry-lg text-secondary font-bold mt-1">0</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Zero missed critical crashes</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-high/60 flex flex-col">
+<span class="font-telemetry-sm text-telemetry-sm text-on-surface-variant font-medium">Model Drift Index</span>
+<span class="font-telemetry-lg text-telemetry-lg text-on-surface font-bold mt-1">0.04</span>
+<span class="font-body-sm text-body-sm text-secondary mt-0.5">Stable • No retrain required</span>
+</div>
+</div>
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container-lowest/80 text-telemetry-sm font-telemetry-sm">
+<span class="text-on-surface-variant">Camera Hardware Uptime:</span>
+<span class="text-secondary font-bold">99.4% (189/190 Nodes Active)</span>
+</div>
+</div>
+<!-- Card B: High-Risk Accident Blackspot Clusters -->
+<div class="p-space-lg rounded-xl bg-surface-container/80 backdrop-blur-xl shadow-md flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-error text-headline-md">warning</span>
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold">Accident Blackspot Clusters</h2>
+</div>
+<span class="font-telemetry-sm text-telemetry-sm text-error font-semibold">Priority 1 Focus</span>
+</div>
+<!-- Blackspot Items -->
+<div class="flex flex-col gap-space-sm">
+<!-- Cluster 1 -->
+<div class="p-space-sm rounded-lg bg-surface-container-high/50 flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">1. Rasulgarh Ingress Ramp</span>
+<span class="px-space-xs py-0.5 rounded bg-error-container text-on-error font-telemetry-sm text-telemetry-sm font-bold">
+                19 Incidents
+              </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Heavy vehicle merging friction during evening peak (18:00 - 21:00). High blind-spot collision rate.
+            </p>
+</div>
+<!-- Cluster 2 -->
+<div class="p-space-sm rounded-lg bg-surface-container-high/50 flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">2. Khandagiri Flyover Descent</span>
+<span class="px-space-xs py-0.5 rounded bg-tertiary-container text-on-tertiary-container font-telemetry-sm text-telemetry-sm font-bold">
+                14 Incidents
+              </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Downhill deceleration shockwaves during monsoonal wet conditions.
+            </p>
+</div>
+<!-- Cluster 3 -->
+<div class="p-space-sm rounded-lg bg-surface-container-high/50 flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">3. Jayadev Vihar North Roundabout</span>
+<span class="px-space-xs py-0.5 rounded bg-surface-container-highest text-on-surface font-telemetry-sm text-telemetry-sm font-bold">
+                9 Incidents
+              </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Two-wheeler sideswipes during uncontrolled left merges into bus bay.
+            </p>
+</div>
+</div>
+<!-- Actionable Engineering Recommendation Callout -->
+<div class="p-space-sm rounded-lg bg-primary-container/15 flex items-start gap-space-xs">
+<span class="material-symbols-outlined text-primary text-body-lg shrink-0 mt-0.5">construction</span>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-primary font-semibold">Civil Engineering Action Recommendation</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              Submit recommendation to NHAI &amp; BMC: Adjust signal split +12s at Rasulgarh and deploy dual transverse rumblestrips on Khandagiri descent.
+            </span>
+</div>
+</div>
+</div>
+<!-- Card C: 108/112 Golden Hour SLA Compliance Distribution -->
+<div class="p-space-lg rounded-xl bg-surface-container/80 backdrop-blur-xl shadow-md flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-headline-md">speed</span>
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold">Golden Hour SLA Tiers</h2>
+</div>
+<span class="font-telemetry-sm text-telemetry-sm text-on-surface-variant">Target: &lt;5m</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<!-- Tier 1 -->
+<div>
+<div class="flex justify-between font-telemetry-sm text-telemetry-sm mb-1">
+<span class="text-secondary font-semibold">&lt; 3 Minutes (Rapid / Pre-emptive Green Wave)</span>
+<span class="text-on-surface font-bold">62% (88 incidents)</span>
+</div>
+<div class="w-full bg-surface-container-highest rounded-full h-2 overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 62%"></div>
+</div>
+</div>
+<!-- Tier 2 -->
+<div>
+<div class="flex justify-between font-telemetry-sm text-telemetry-sm mb-1">
+<span class="text-primary font-semibold">3 – 5 Minutes (Standard Protocol SLA)</span>
+<span class="text-on-surface font-bold">33% (47 incidents)</span>
+</div>
+<div class="w-full bg-surface-container-highest rounded-full h-2 overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 33%"></div>
+</div>
+</div>
+<!-- Tier 3 -->
+<div>
+<div class="flex justify-between font-telemetry-sm text-telemetry-sm mb-1">
+<span class="text-error font-semibold">&gt; 5 Minutes (Delayed • Non-Preempted Lanes)</span>
+<span class="text-error font-bold">5% (7 incidents)</span>
+</div>
+<div class="w-full bg-surface-container-highest rounded-full h-2 overflow-hidden">
+<div class="bg-error h-full rounded-full" style="width: 5%"></div>
+</div>
+</div>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-right">
+          Total SLA Adherence: <span class="text-secondary font-bold">95.0%</span> across 142 dispatch events
+        </span>
+</div>
+</div>
+</div>
+<!-- Bottom Section: Official Scheduled Reports & Export Registry -->
+<div class="p-space-lg rounded-xl bg-surface-container/80 backdrop-blur-xl shadow-md flex flex-col gap-space-md mb-space-lg">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
+          Official Departmental Dossiers &amp; Compliance Registry
+        </h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Cryptographically sealed regulatory reports generated for state governance, transport audits, and public health ministries
+        </p>
+</div>
+<div class="flex items-center gap-space-xs font-telemetry-sm text-telemetry-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-secondary text-body-md">verified_user</span>
+<span>All records signed via Odisha State PKI Infrastructure</span>
+</div>
+</div>
+<!-- Dossier Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead>
+<tr class="bg-surface-container-lowest/80 text-on-surface-variant font-telemetry-sm text-telemetry-sm uppercase tracking-wider">
+<th class="py-space-sm px-space-md rounded-l-lg">Report Document Title</th>
+<th class="py-space-sm px-space-sm">Format &amp; Size</th>
+<th class="py-space-sm px-space-sm">Designated Recipient</th>
+<th class="py-space-sm px-space-sm">Status &amp; Seal</th>
+<th class="py-space-sm px-space-sm">Audit Verification Hash</th>
+<th class="py-space-sm px-space-md rounded-r-lg text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container-high">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-high/40 transition-colors">
+<td class="py-space-md px-space-md font-medium text-on-surface">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-error text-headline-md">picture_as_pdf</span>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface font-semibold">Bhubaneswar Urban Mobility &amp; Safety Monthly Audit</div>
+<div class="font-telemetry-sm text-telemetry-sm text-on-surface-variant">Cycle: 01 Nov – 30 Nov 2026 • Published Dec 01</div>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-sm">
+<span class="px-space-xs py-0.5 rounded bg-surface-container-high text-on-surface font-telemetry-sm text-telemetry-sm font-semibold">PDF (14.2 MB)</span>
+</td>
+<td class="py-space-md px-space-sm text-on-surface">Odisha State Road Transport Corp (OSRTC)</td>
+<td class="py-space-md px-space-sm">
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded bg-secondary-container/20 text-secondary font-telemetry-sm text-telemetry-sm font-semibold">
+<span class="h-1.5 w-1.5 rounded-full bg-secondary"></span> Ready • Signed
+              </span>
+</td>
+<td class="py-space-md px-space-sm font-telemetry-sm text-telemetry-sm text-on-surface-variant">
+              SHA-256: 8f3c...b01e
+            </td>
+<td class="py-space-md px-space-md text-right">
+<div class="flex items-center justify-end gap-space-xs">
+<button class="p-space-xs text-on-surface-variant hover:text-primary transition-colors" title="View Preview" fdprocessedid="uhg9dl">
+<span class="material-symbols-outlined text-body-lg">visibility</span>
+</button>
+<button class="p-space-xs text-on-surface-variant hover:text-secondary transition-colors" title="Download Dossier" fdprocessedid="zzit1w">
+<span class="material-symbols-outlined text-body-lg">download</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-high/40 transition-colors">
+<td class="py-space-md px-space-md font-medium text-on-surface">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-error text-headline-md">picture_as_pdf</span>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface font-semibold">AI Edge Camera Network SLA &amp; Hardware Health Audit</div>
+<div class="font-telemetry-sm text-telemetry-sm text-on-surface-variant">Optical uptime • Inference latency • Node calibration</div>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-sm">
+<span class="px-space-xs py-0.5 rounded bg-surface-container-high text-on-surface font-telemetry-sm text-telemetry-sm font-semibold">PDF (8.4 MB)</span>
+</td>
+<td class="py-space-md px-space-sm text-on-surface">Bhubaneswar Smart City Command (ICMC)</td>
+<td class="py-space-md px-space-sm">
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded bg-secondary-container/20 text-secondary font-telemetry-sm text-telemetry-sm font-semibold">
+<span class="h-1.5 w-1.5 rounded-full bg-secondary"></span> Ready • Signed
+              </span>
+</td>
+<td class="py-space-md px-space-sm font-telemetry-sm text-telemetry-sm text-on-surface-variant">
+              SHA-256: 3a99...d42f
+            </td>
+<td class="py-space-md px-space-md text-right">
+<div class="flex items-center justify-end gap-space-xs">
+<button class="p-space-xs text-on-surface-variant hover:text-primary transition-colors" title="View Preview" fdprocessedid="e8cqb7v">
+<span class="material-symbols-outlined text-body-lg">visibility</span>
+</button>
+<button class="p-space-xs text-on-surface-variant hover:text-secondary transition-colors" title="Download Dossier" fdprocessedid="nsekb">
+<span class="material-symbols-outlined text-body-lg">download</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-high/40 transition-colors">
+<td class="py-space-md px-space-md font-medium text-on-surface">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-headline-md">description</span>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface font-semibold">Emergency Golden Hour Dispatch Compliance (108/112 CAD Integration)</div>
+<div class="font-telemetry-sm text-telemetry-sm text-on-surface-variant">Tri-service medical response • First responder response intervals</div>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-sm">
+<span class="px-space-xs py-0.5 rounded bg-surface-container-high text-on-surface font-telemetry-sm text-telemetry-sm font-semibold">CSV + PDF (19.1 MB)</span>
+</td>
+<td class="py-space-md px-space-sm text-on-surface">Dept of Health &amp; Family Welfare, Odisha</td>
+<td class="py-space-md px-space-sm">
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded bg-secondary-container/20 text-secondary font-telemetry-sm text-telemetry-sm font-semibold">
+<span class="h-1.5 w-1.5 rounded-full bg-secondary"></span> Ready • Signed
+              </span>
+</td>
+<td class="py-space-md px-space-sm font-telemetry-sm text-telemetry-sm text-on-surface-variant">
+              SHA-256: 77cf...408c
+            </td>
+<td class="py-space-md px-space-md text-right">
+<div class="flex items-center justify-end gap-space-xs">
+<button class="p-space-xs text-on-surface-variant hover:text-primary transition-colors" title="View Preview" fdprocessedid="0bot6w">
+<span class="material-symbols-outlined text-body-lg">visibility</span>
+</button>
+<button class="p-space-xs text-on-surface-variant hover:text-secondary transition-colors" title="Download Dossier" fdprocessedid="9d8bx5">
+<span class="material-symbols-outlined text-body-lg">download</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-high/40 transition-colors">
+<td class="py-space-md px-space-md font-medium text-on-surface">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-headline-md">data_object</span>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface font-semibold">Traffic Signal Cycle &amp; Adaptive Retiming Efficiency Log</div>
+<div class="font-telemetry-sm text-telemetry-sm text-on-surface-variant">Green split allocations • Queue clear rates • Sensor triggers</div>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-sm">
+<span class="px-space-xs py-0.5 rounded bg-surface-container-high text-on-surface font-telemetry-sm text-telemetry-sm font-semibold">JSON / CSV (6.2 MB)</span>
+</td>
+<td class="py-space-md px-space-sm text-on-surface">Bhubaneswar-Cuttack Police Commissionerate</td>
+<td class="py-space-md px-space-sm">
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded bg-secondary-container/20 text-secondary font-telemetry-sm text-telemetry-sm font-semibold">
+<span class="h-1.5 w-1.5 rounded-full bg-secondary"></span> Ready • Signed
+              </span>
+</td>
+<td class="py-space-md px-space-sm font-telemetry-sm text-telemetry-sm text-on-surface-variant">
+              SHA-256: e10d...aa44
+            </td>
+<td class="py-space-md px-space-md text-right">
+<div class="flex items-center justify-end gap-space-xs">
+<button class="p-space-xs text-on-surface-variant hover:text-primary transition-colors" title="View Preview" fdprocessedid="j7wak9">
+<span class="material-symbols-outlined text-body-lg">visibility</span>
+</button>
+<button class="p-space-xs text-on-surface-variant hover:text-secondary transition-colors" title="Download Dossier" fdprocessedid="nbws0l">
+<span class="material-symbols-outlined text-body-lg">download</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Ethical & Demonstration Safeguards Banner -->
+<div class="p-space-md rounded-xl bg-surface-container-high/60 backdrop-blur-md flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md shadow-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-headline-md">info</span>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">
+          DEMO SIMULATION ACTIVE • Analytical Audit Aggregation
+        </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+          Analytics data aggregated from synthetic edge camera telemetry and simulated 108/112 CAD hand-off events for national hackathon demonstration.
+        </span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm font-telemetry-sm text-telemetry-sm text-on-surface-variant shrink-0">
+<span>Pipeline: <strong class="text-primary">ClickHouse + DuckDB</strong></span>
+<span>•</span>
+<span>Refresh Interval: <strong class="text-on-surface">5 min</strong></span>
+<span>•</span>
+<span class="px-space-xs py-0.5 rounded bg-surface-container text-secondary">v4.2.0-ST</span>
+</div>
+</div>
+</div>
+<script>
+  // Simple micro-interactions for button triggers
+  document.addEventListener("DOMContentLoaded", () => {
+    const genReportBtn = document.getElementById("btn-gen-report");
+    if (genReportBtn) {
+      genReportBtn.addEventListener("click", () => {
+        const originalHtml = genReportBtn.innerHTML;
+        genReportBtn.innerHTML = `<span class="material-symbols-outlined animate-spin text-body-lg">sync</span><span>Compiling Dossier...</span>`;
+        genReportBtn.classList.add("opacity-80");
+        setTimeout(() => {
+          genReportBtn.innerHTML = `<span class="material-symbols-outlined text-body-lg">check_circle</span><span>Report Ready (PDF)</span>`;
+          setTimeout(() => {
+            genReportBtn.innerHTML = originalHtml;
+            genReportBtn.classList.remove("opacity-80");
+          }, 3000);
+        }, 1200);
+      });
+    }
+
+    const exportRawBtn = document.getElementById("btn-export-raw");
+    if (exportRawBtn) {
+      exportRawBtn.addEventListener("click", () => {
+        const originalHtml = exportRawBtn.innerHTML;
+        exportRawBtn.innerHTML = `<span class="material-symbols-outlined animate-spin text-body-lg">downloading</span><span>Exporting...</span>`;
+        setTimeout(() => {
+          exportRawBtn.innerHTML = originalHtml;
+        }, 1000);
+      });
+    }
+  });
+</script></main></div><script>document.addEventListener("DOMContentLoaded",()=>{const themeBtn=document.getElementById("theme-toggle");if(themeBtn){themeBtn.addEventListener("click",()=>{document.documentElement.classList.toggle("dark");});}const navLinks=document.querySelectorAll("nav a[data-path]");const nav=document.querySelector("nav[data-active-classes]");const activeClasses=nav?nav.getAttribute("data-active-classes").split(" "):[];function handleRoute(path){navLinks.forEach(link=>{const isTarget=link.getAttribute("data-path")===path;if(isTarget){activeClasses.forEach(c=>link.classList.add(c));}else{activeClasses.forEach(c=>link.classList.remove(c));}});}const targetRoute="analytics-reports";handleRoute(targetRoute);navLinks.forEach(link=>{link.addEventListener("click",(e)=>{e.preventDefault();const p=link.getAttribute("data-path");if(p)handleRoute(p);});});function updateClock(){const clockEl=document.getElementById("live-telemetry-clock");if(!clockEl)return;const now=new Date();const d=now.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});const t=now.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});clockEl.textContent=`${d} | ${t} IST`;}setInterval(updateClock,1000);});</script>
+
+<span id="PING_CONTENT_PUSH_NOTIFICATION" style="display: none;"></span><span id="PING_IFRAME_FORM_DETECTION" style="display: none;"></span></body></html>
