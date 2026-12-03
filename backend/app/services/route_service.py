@@ -13,6 +13,7 @@ from pymongo.database import Database
 from app.core.config import settings
 from app.core.exceptions import AppException
 from app.models.domain import DEMO_TAG, CongestionLevel
+from app.repositories import CameraRepository, RouteRepository, TrafficLogRepository
 from app.schemas.route import (
     CongestedSegmentOut,
     RouteAlternativeOut,
@@ -36,11 +37,14 @@ _VEHICLE_SPEED_FACTOR: dict[str, float] = {
 
 
 def _estimate_corridor_congestion(db: Database, corridor: Optional[str]) -> CongestionLevel:
-    """Inspect recent traffic records to estimate corridor congestion."""
+    """Inspect recent traffic logs/records to estimate corridor congestion."""
+    traffic_repo = TrafficLogRepository(db)
     query: dict[str, Any] = {}
     if corridor:
         query["corridor"] = corridor
-    recent = list(db["traffic_records"].find(query).sort("recorded_at", DESCENDING).limit(10))
+    recent = traffic_repo.find_many(query, sort=[("recorded_at", DESCENDING)], limit=10)
+    if not recent:
+        recent = list(db["traffic_records"].find(query).sort("recorded_at", DESCENDING).limit(10))
     if not recent:
         return CongestionLevel.LOW
 
@@ -62,7 +66,7 @@ def _base_distance_km(origin: str, destination: str) -> float:
 def _doc_to_route_response(doc: dict[str, Any]) -> RoutePlanResponse:
     """Convert a MongoDB route document to RoutePlanResponse."""
     return RoutePlanResponse(
-        id=str(doc.get("route_plan_id") or doc.get("_id")),
+        id=str(doc.get("route_plan_id") or doc.get("route_id") or doc.get("id") or doc.get("_id")),
         origin=doc["origin"],
         destination=doc["destination"],
         recommended_route=RouteAlternativeOut(**doc["recommended_route"]),
@@ -74,6 +78,7 @@ def _doc_to_route_response(doc: dict[str, Any]) -> RoutePlanResponse:
 
 def plan_route(db: Database, payload: RoutePlanRequest) -> RoutePlanResponse:
     """Compute recommended and alternative routes using live congestion telemetry."""
+    route_repo = RouteRepository(db)
     corridor_congestion = _estimate_corridor_congestion(db, payload.corridor)
     base_distance = _base_distance_km(payload.origin, payload.destination)
     speed_factor = _VEHICLE_SPEED_FACTOR.get(payload.vehicle_type.lower(), 1.0)
@@ -130,17 +135,20 @@ def plan_route(db: Database, payload: RoutePlanRequest) -> RoutePlanResponse:
     now = datetime.now(timezone.utc)
     plan_id = f"PLAN-{uuid4().hex[:8].upper()}"
     doc: dict[str, Any] = {
+        "route_id": recommended.route_id,
         "route_plan_id": plan_id,
         "origin": payload.origin,
         "destination": payload.destination,
         "corridor": payload.corridor,
+        "distance_km": primary_distance,
+        "estimated_duration_min": primary_eta,
         "recommended_route": recommended.model_dump(),
         "alternatives": [alt1.model_dump(), alt2.model_dump()],
         "created_at": now,
         "demo_tag": None,
     }
-    db["routes"].insert_one(doc)
-    return _doc_to_route_response(doc)
+    created = route_repo.save_route(doc)
+    return _doc_to_route_response(created)
 
 
 def list_routes(
@@ -150,14 +158,13 @@ def list_routes(
     limit: int = 50,
 ) -> list[RoutePlanResponse]:
     """List previously planned routes."""
-    query: dict[str, Any] = {}
-    if origin:
-        query["origin"] = origin
-    if destination:
-        query["destination"] = destination
-
-    cursor = db["routes"].find(query).sort("created_at", DESCENDING).limit(max(1, min(limit, 200)))
-    return [_doc_to_route_response(doc) for doc in cursor]
+    route_repo = RouteRepository(db)
+    docs = route_repo.list_recent(
+        origin=origin,
+        destination=destination,
+        limit=max(1, min(limit, 200)),
+    )
+    return [_doc_to_route_response(doc) for doc in docs]
 
 
 _CONGESTION_RANK: dict[str, int] = {"LOW": 1, "MEDIUM": 2, "HIGH": 3}
@@ -223,21 +230,39 @@ async def _fetch_osrm_routes(
 
 
 def _load_traffic_context(db: Database, corridor: Optional[str]) -> list[dict[str, Any]]:
-    """Load recent traffic_records enriched with camera coordinates when available."""
+    """Load recent traffic_records or live traffic_logs enriched with camera coordinates when available."""
+    traffic_repo = TrafficLogRepository(db)
+    cam_repo = CameraRepository(db)
     query: dict[str, Any] = {}
     if corridor:
         query["corridor"] = corridor
+
     records = list(db["traffic_records"].find(query).sort("recorded_at", DESCENDING).limit(50))
     if not records and corridor:
         records = list(db["traffic_records"].find({}).sort("recorded_at", DESCENDING).limit(50))
+
+    if not records:
+        live_query: dict[str, Any] = {"demo_tag": {"$ne": DEMO_TAG}}
+        if corridor:
+            live_query["corridor"] = corridor
+        records = traffic_repo.find_many(live_query, sort=[("recorded_at", DESCENDING)], limit=50)
+        if not records and corridor:
+            records = traffic_repo.find_many(
+                {"demo_tag": {"$ne": DEMO_TAG}},
+                sort=[("recorded_at", DESCENDING)],
+                limit=50,
+            )
     if not records:
         return []
 
     cam_coords: dict[str, tuple[float, float]] = {}
-    for cam in db["cameras"].find({}):
+    for cam in cam_repo.find_many({}, limit=0):
         loc = cam.get("location") or {}
-        lat = loc.get("latitude", cam.get("latitude"))
-        lng = loc.get("longitude", cam.get("longitude"))
+        if isinstance(loc, dict) and loc.get("type") == "Point" and "coordinates" in loc:
+            lat, lng = loc["coordinates"][1], loc["coordinates"][0]
+        else:
+            lat = loc.get("latitude", cam.get("latitude"))
+            lng = loc.get("longitude", cam.get("longitude"))
         if lat is not None and lng is not None:
             cam_coords[str(cam.get("camera_id", ""))] = (float(lat), float(lng))
 
@@ -245,12 +270,17 @@ def _load_traffic_context(db: Database, corridor: Optional[str]) -> list[dict[st
     for rec in records:
         cid = str(rec.get("camera_id", ""))
         coords = cam_coords.get(cid)
+        occ = rec.get("occupancy_percent", rec.get("road_occupancy", 0.0))
+        v_count = rec.get("vehicle_count")
+        if v_count is None:
+            counts = rec.get("vehicle_counts")
+            v_count = counts.get("total", 0) if isinstance(counts, dict) else 0
         enriched.append(
             {
                 "junction_name": rec.get("junction_name") or rec.get("junction_id") or "Corridor Sensor",
                 "congestion_level": str(rec.get("congestion_level", "low")).upper(),
-                "occupancy_percent": float(rec.get("occupancy_percent", 0.0)),
-                "vehicle_count": int(rec.get("vehicle_count", 0)),
+                "occupancy_percent": float(occ),
+                "vehicle_count": int(v_count),
                 "lat": coords[0] if coords else None,
                 "lng": coords[1] if coords else None,
             }
@@ -296,7 +326,7 @@ def _evaluate_route_congestion(
             mid_lat = (start_c[1] + end_c[1]) / 2.0
 
             matched = None
-            best_dist = 2.5  # km threshold for local sensor match
+            best_dist = 2.5
             for rec in traffic_context:
                 if rec["lat"] is not None and rec["lng"] is not None:
                     d = _haversine_km(mid_lat, mid_lng, rec["lat"], rec["lng"])
@@ -396,7 +426,7 @@ def _doc_to_smart_route_response(doc: dict[str, Any]) -> SmartRoutePlanResponse:
 
 
 async def plan_smart_route(db: Database, payload: SmartRoutePlanRequest) -> SmartRoutePlanResponse:
-    """Compute OSRM routes, overlay traffic_records or DEMO congestion, and recommend the lowest-congestion path."""
+    """Compute OSRM routes, overlay traffic_logs or DEMO congestion, and recommend the lowest-congestion path."""
     osrm_routes = await _fetch_osrm_routes(
         origin_lat=payload.origin_lat,
         origin_lng=payload.origin_lng,
@@ -419,7 +449,6 @@ async def plan_smart_route(db: Database, payload: SmartRoutePlanRequest) -> Smar
         ),
     )
 
-    best = ranked[0]
     other_max_congested = max((r["congested_segments_count"] for r in ranked[1:]), default=0)
     options: list[SmartRouteOptionOut] = []
     for idx, item in enumerate(ranked):

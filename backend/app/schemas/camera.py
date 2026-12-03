@@ -6,6 +6,7 @@ from typing import Optional
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.domain import CameraStatus
+from app.schemas.common import GeoJSONPoint
 
 
 class CameraLocation(BaseModel):
@@ -19,6 +20,10 @@ class CameraLocation(BaseModel):
     corridor: str = Field(..., min_length=2, max_length=120)
     city: str = Field(default="Bhubaneswar", min_length=2, max_length=80)
     district: str = Field(default="Khordha", min_length=2, max_length=80)
+
+    def to_geojson(self) -> GeoJSONPoint:
+        """Return a GeoJSONPoint representation [longitude, latitude]."""
+        return GeoJSONPoint.from_lat_lon(self.latitude, self.longitude)
 
 
 class CameraCreate(BaseModel):
@@ -79,4 +84,29 @@ class CameraOut(BaseModel):
     demo_tag: Optional[str] = None
     last_heartbeat: Optional[datetime] = None
     created_at: datetime
+    updated_at: Optional[datetime] = None
+    geo_location: Optional[GeoJSONPoint] = None
+
+
+class CameraDocument(BaseModel):
+    """MongoDB camera document schema with GeoJSON Point location for 2dsphere queries."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    camera_id: str = Field(..., min_length=2, max_length=64)
+    name: str = Field(..., min_length=2, max_length=120)
+    location: GeoJSONPoint
+    junction_name: Optional[str] = Field(default=None, max_length=120)
+    corridor: Optional[str] = Field(default=None, max_length=120)
+    city: str = Field(default="Bhubaneswar", max_length=80)
+    district: str = Field(default="Khordha", max_length=80)
+    stream_url: Optional[str] = Field(default=None, max_length=512)
+    status: CameraStatus = Field(default=CameraStatus.ONLINE)
+    fps: int = Field(default=30, ge=1, le=120)
+    resolution: str = Field(default="1920x1080", max_length=32)
+    ai_enabled: bool = Field(default=True)
+    tags: list[str] = Field(default_factory=list)
+    demo_tag: Optional[str] = None
+    last_heartbeat: Optional[datetime] = None
+    created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None

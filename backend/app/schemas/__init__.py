@@ -2,7 +2,11 @@
 
 from app.schemas.accident import (
     AccidentCandidateCreate,
+    AccidentCandidateOut,
+    AccidentIncidentCreate,
+    AccidentIncidentOut,
     AccidentOut,
+    AccidentVideoAnalysisResponse,
     GPSLocation,
     VerificationActionRequest,
     VerificationHistoryEntry,
@@ -13,27 +17,51 @@ from app.schemas.analytics import (
     IncidentAnalyticsOut,
     WeeklyTrafficReportOut,
 )
+from app.schemas.audit import AuditLogCreate, AuditLogOut
 from app.schemas.auth import LoginRequest, TokenResponse, UserCreate, UserOut
 from app.schemas.camera import (
     CameraCreate,
+    CameraDocument,
     CameraLocation,
     CameraOut,
     CameraStatusUpdate,
     CameraUpdate,
 )
+from app.schemas.common import GeoJSONPoint
 from app.schemas.emergency import (
+    EmergencyEventCreate,
+    EmergencyEventOut,
+    EmergencyEventUpdate,
     EmergencyHandoffRequest,
     EmergencyPrepareRequest,
     EmergencyRecordOut,
     EmergencyStatusUpdate,
 )
-from app.schemas.route import RouteAlternativeOut, RoutePlanRequest, RoutePlanResponse
+from app.schemas.notification import NotificationCreate, NotificationOut, NotificationSeverity
+from app.schemas.route import (
+    CongestedSegmentOut,
+    RouteAlternativeOut,
+    RoutePlanRequest,
+    RoutePlanResponse,
+    SmartRouteOptionOut,
+    SmartRoutePlanRequest,
+    SmartRoutePlanResponse,
+    SmartRoutePoint,
+)
 from app.schemas.traffic import (
+    HistoricalObservationIn,
     JunctionTrafficStats,
     PredictionRecordCreate,
     PredictionRecordOut,
     TrafficClassificationIn,
+    TrafficIntelligencePredictRequest,
+    TrafficIntelligencePredictResponse,
+    TrafficLogCreate,
+    TrafficLogOut,
+    TrafficPredictionCreate,
+    TrafficPredictionOut,
     TrafficRecordOut,
+    VehicleCategoryDistributionIn,
 )
 from app.schemas.vehicle import (
     CameraVehicleStats,
@@ -45,11 +73,13 @@ from app.schemas.vehicle import (
 )
 
 __all__ = [
+    "GeoJSONPoint",
     "LoginRequest",
     "TokenResponse",
     "UserCreate",
     "UserOut",
     "CameraLocation",
+    "CameraDocument",
     "CameraCreate",
     "CameraUpdate",
     "CameraStatusUpdate",
@@ -65,20 +95,45 @@ __all__ = [
     "JunctionTrafficStats",
     "PredictionRecordCreate",
     "PredictionRecordOut",
+    "VehicleCategoryDistributionIn",
+    "HistoricalObservationIn",
+    "TrafficIntelligencePredictRequest",
+    "TrafficIntelligencePredictResponse",
+    "TrafficLogCreate",
+    "TrafficLogOut",
+    "TrafficPredictionCreate",
+    "TrafficPredictionOut",
     "GPSLocation",
     "AccidentCandidateCreate",
     "VerificationActionRequest",
     "VerificationHistoryEntry",
     "AccidentOut",
+    "AccidentCandidateOut",
+    "AccidentVideoAnalysisResponse",
+    "AccidentIncidentCreate",
+    "AccidentIncidentOut",
     "RoutePlanRequest",
     "RouteAlternativeOut",
     "RoutePlanResponse",
+    "SmartRoutePoint",
+    "SmartRoutePlanRequest",
+    "CongestedSegmentOut",
+    "SmartRouteOptionOut",
+    "SmartRoutePlanResponse",
     "EmergencyPrepareRequest",
     "EmergencyHandoffRequest",
     "EmergencyStatusUpdate",
     "EmergencyRecordOut",
+    "EmergencyEventCreate",
+    "EmergencyEventUpdate",
+    "EmergencyEventOut",
     "DailyTrafficStatsOut",
     "WeeklyTrafficReportOut",
     "IncidentAnalyticsOut",
     "CameraAnalyticsOut",
+    "NotificationSeverity",
+    "NotificationCreate",
+    "NotificationOut",
+    "AuditLogCreate",
+    "AuditLogOut",
 ]

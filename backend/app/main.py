@@ -9,7 +9,8 @@ from app.api.v1 import api_router
 from app.core.config import settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import get_logger, setup_logging
-from app.database.mongodb import close_client, ensure_indexes, get_database
+from app.database.init_db import init_database
+from app.database.mongodb import close_client, get_database
 from app.services.websocket_manager import VALID_CHANNELS, ws_manager
 
 logger = get_logger(__name__)
@@ -24,16 +25,18 @@ OPENAPI_TAGS = [
     {"name": "Routes", "description": "Smart route planning and congestion-aware alternatives"},
     {"name": "Emergency", "description": "Simulated 108/112 emergency dispatch handoff"},
     {"name": "Analytics", "description": "Daily, weekly, incident, and camera analytics"},
+    {"name": "Notifications", "description": "Operator and admin alert notifications"},
+    {"name": "Audit Logs", "description": "Admin-only append-only audit trail"},
 ]
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Initialize logging, MongoDB indexes, and optional demo seed data."""
+    """Initialize logging, MongoDB collections/indexes, and optional demo seed data."""
     setup_logging()
     try:
         db = get_database()
-        ensure_indexes(db)
+        init_database(db)
         if settings.SEED_DEMO_DATA:
             try:
                 from app.database.seed import seed_demo_data

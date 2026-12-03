@@ -5,10 +5,12 @@ from fastapi import APIRouter
 from app.api.v1 import (
     accidents,
     analytics,
+    audit_logs,
     auth,
     cameras,
     emergency,
     health,
+    notifications,
     routes,
     traffic,
     vehicles,
@@ -26,3 +28,5 @@ api_router.include_router(accidents.router)
 api_router.include_router(routes.router)
 api_router.include_router(emergency.router)
 api_router.include_router(analytics.router)
+api_router.include_router(notifications.router)
+api_router.include_router(audit_logs.router)

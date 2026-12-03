@@ -3,11 +3,13 @@
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
+from bson import ObjectId
 from pymongo import DESCENDING
 from pymongo.database import Database
 
 from app.core.exceptions import NotFoundException
 from app.models.domain import CongestionLevel
+from app.repositories import TrafficLogRepository, TrafficPredictionRepository
 from app.schemas.traffic import (
     JunctionTrafficStats,
     PredictionRecordCreate,
@@ -41,16 +43,43 @@ def classify_congestion(
     return CongestionLevel.LOW
 
 
+def _extract_vehicle_count(doc: dict[str, Any]) -> int:
+    if doc.get("vehicle_count") is not None:
+        return int(doc["vehicle_count"])
+    counts = doc.get("vehicle_counts")
+    if isinstance(counts, dict):
+        if counts.get("total") is not None:
+            return int(counts["total"])
+        return sum(int(v) for v in counts.values() if isinstance(v, (int, float)))
+    return 0
+
+
+def _extract_speed(doc: dict[str, Any]) -> float:
+    if doc.get("average_speed_kmh") is not None:
+        return float(doc["average_speed_kmh"])
+    if doc.get("avg_speed_kmh") is not None:
+        return float(doc["avg_speed_kmh"])
+    return 0.0
+
+
+def _extract_occupancy(doc: dict[str, Any]) -> float:
+    if doc.get("occupancy_percent") is not None:
+        return float(doc["occupancy_percent"])
+    if doc.get("road_occupancy") is not None:
+        return float(doc["road_occupancy"])
+    return 0.0
+
+
 def _to_traffic_record_out(doc: dict[str, Any]) -> TrafficRecordOut:
-    """Convert a MongoDB traffic record document into TrafficRecordOut."""
+    """Convert a MongoDB traffic_logs or traffic_records document into TrafficRecordOut."""
     return TrafficRecordOut(
-        id=str(doc.get("_id")),
+        id=str(doc.get("id") or doc.get("_id")),
         camera_id=doc["camera_id"],
         junction_name=doc["junction_name"],
         corridor=doc.get("corridor", "bhubaneswar-primary"),
-        vehicle_count=int(doc["vehicle_count"]),
-        average_speed_kmh=float(doc["average_speed_kmh"]),
-        occupancy_percent=float(doc.get("occupancy_percent", 0.0)),
+        vehicle_count=_extract_vehicle_count(doc),
+        average_speed_kmh=_extract_speed(doc),
+        occupancy_percent=_extract_occupancy(doc),
         congestion_level=CongestionLevel(str(doc["congestion_level"]).lower()),
         recorded_at=doc.get("recorded_at") or doc.get("timestamp") or datetime.now(timezone.utc),
         demo_tag=doc.get("demo_tag"),
@@ -60,23 +89,24 @@ def _to_traffic_record_out(doc: dict[str, Any]) -> TrafficRecordOut:
 def _to_prediction_out(doc: dict[str, Any]) -> PredictionRecordOut:
     """Convert a MongoDB prediction document into PredictionRecordOut."""
     return PredictionRecordOut(
-        id=str(doc.get("_id")),
-        junction_name=doc["junction_name"],
+        id=str(doc.get("id") or doc.get("_id")),
+        junction_name=doc.get("junction_name") or doc.get("junction_id") or "Unknown",
         corridor=doc.get("corridor", "bhubaneswar-primary"),
         horizon_minutes=int(doc.get("horizon_minutes", 30)),
         predicted_congestion=CongestionLevel(str(doc["predicted_congestion"]).lower()),
-        predicted_speed_kmh=float(doc["predicted_speed_kmh"]),
-        predicted_volume=int(doc["predicted_volume"]),
-        confidence=float(doc["confidence"]),
+        predicted_speed_kmh=float(doc.get("predicted_speed_kmh", 0.0)),
+        predicted_volume=int(doc.get("predicted_volume", 0)),
+        confidence=float(doc.get("confidence", doc.get("model_confidence", 0.75))),
         factors=list(doc.get("factors", [])),
-        target_time=doc["target_time"],
+        target_time=doc.get("target_time") or doc.get("created_at") or datetime.now(timezone.utc),
         created_at=doc.get("created_at") or datetime.now(timezone.utc),
         demo_tag=doc.get("demo_tag"),
     )
 
 
 def record_traffic(db: Database, payload: TrafficClassificationIn) -> TrafficRecordOut:
-    """Classify and persist a traffic telemetry record."""
+    """Classify and persist a traffic telemetry record via TrafficLogRepository."""
+    repo = TrafficLogRepository(db)
     level = payload.congestion_level or classify_congestion(
         vehicle_count=payload.vehicle_count,
         average_speed_kmh=payload.average_speed_kmh,
@@ -89,17 +119,23 @@ def record_traffic(db: Database, payload: TrafficClassificationIn) -> TrafficRec
         "junction_id": payload.junction_name,
         "junction_name": payload.junction_name,
         "corridor": payload.corridor,
+        "vehicle_counts": {"total": payload.vehicle_count},
         "vehicle_count": payload.vehicle_count,
-        "average_speed_kmh": payload.average_speed_kmh,
+        "road_occupancy": payload.occupancy_percent,
         "occupancy_percent": payload.occupancy_percent,
+        "avg_speed_kmh": payload.average_speed_kmh,
+        "average_speed_kmh": payload.average_speed_kmh,
         "congestion_level": level.value,
         "recorded_at": recorded_at,
         "timestamp": recorded_at,
         "demo_tag": None,
     }
-    result = db["traffic_records"].insert_one(doc)
-    doc["_id"] = result.inserted_id
-    return _to_traffic_record_out(doc)
+    created = repo.record_log(doc)
+    legacy_doc = dict(doc)
+    if ObjectId.is_valid(str(created["id"])):
+        legacy_doc["_id"] = ObjectId(str(created["id"]))
+    db["traffic_records"].insert_one(legacy_doc)
+    return _to_traffic_record_out(created)
 
 
 def get_live_traffic(
@@ -110,29 +146,37 @@ def get_live_traffic(
     skip: int = 0,
 ) -> list[TrafficRecordOut]:
     """Return recent traffic records representing the live corridor view."""
+    repo = TrafficLogRepository(db)
     query: dict[str, Any] = {}
     if corridor:
         query["corridor"] = corridor
     if congestion_level is not None:
         query["congestion_level"] = congestion_level.value
 
-    cursor = (
-        db["traffic_records"]
-        .find(query)
-        .sort("recorded_at", DESCENDING)
-        .skip(skip)
-        .limit(limit)
-    )
-    return [_to_traffic_record_out(doc) for doc in cursor]
+    docs = repo.find_many(query, sort=[("recorded_at", DESCENDING)], skip=skip, limit=limit)
+    if not docs:
+        cursor = (
+            db["traffic_records"]
+            .find(query)
+            .sort("recorded_at", DESCENDING)
+            .skip(skip)
+            .limit(limit)
+        )
+        docs = list(cursor)
+    return [_to_traffic_record_out(doc) for doc in docs]
 
 
 def get_junction_stats(db: Database, corridor: str | None = None) -> list[JunctionTrafficStats]:
     """Aggregate live traffic statistics grouped by junction."""
+    repo = TrafficLogRepository(db)
     query: dict[str, Any] = {}
     if corridor:
         query["corridor"] = corridor
 
-    docs = list(db["traffic_records"].find(query).sort("recorded_at", DESCENDING))
+    docs = repo.find_many(query, sort=[("recorded_at", DESCENDING)], limit=0)
+    if not docs:
+        docs = list(db["traffic_records"].find(query).sort("recorded_at", DESCENDING))
+
     grouped: dict[tuple[str, str], dict[str, Any]] = {}
 
     for doc in docs:
@@ -153,9 +197,9 @@ def get_junction_stats(db: Database, corridor: str | None = None) -> list[Juncti
             }
 
         entry = grouped[key]
-        entry["vehicle_counts"].append(int(doc.get("vehicle_count", 0)))
-        entry["speeds"].append(float(doc.get("average_speed_kmh", 0.0)))
-        entry["occupancies"].append(float(doc.get("occupancy_percent", 0.0)))
+        entry["vehicle_counts"].append(_extract_vehicle_count(doc))
+        entry["speeds"].append(_extract_speed(doc))
+        entry["occupancies"].append(_extract_occupancy(doc))
         if doc.get("camera_id"):
             entry["cameras"].add(doc["camera_id"])
         if recorded_at > entry["last_updated"]:
@@ -182,11 +226,13 @@ def get_junction_stats(db: Database, corridor: str | None = None) -> list[Juncti
 
 
 def create_prediction(db: Database, payload: PredictionRecordCreate) -> PredictionRecordOut:
-    """Persist a short-term traffic congestion prediction record."""
+    """Persist a short-term traffic congestion prediction record via TrafficPredictionRepository."""
+    repo = TrafficPredictionRepository(db)
     now = datetime.now(timezone.utc)
     target_time = payload.target_time or (now + timedelta(minutes=payload.horizon_minutes))
 
     doc: dict[str, Any] = {
+        "camera_id": payload.junction_name,
         "junction_id": payload.junction_name,
         "junction_name": payload.junction_name,
         "corridor": payload.corridor,
@@ -200,9 +246,8 @@ def create_prediction(db: Database, payload: PredictionRecordCreate) -> Predicti
         "created_at": now,
         "demo_tag": None,
     }
-    result = db["prediction_records"].insert_one(doc)
-    doc["_id"] = result.inserted_id
-    return _to_prediction_out(doc)
+    created = repo.record_prediction(doc)
+    return _to_prediction_out(created)
 
 
 def list_predictions(
@@ -213,20 +258,28 @@ def list_predictions(
     skip: int = 0,
 ) -> list[PredictionRecordOut]:
     """List traffic congestion prediction records."""
-    query: dict[str, Any] = {}
+    repo = TrafficPredictionRepository(db)
+    query: dict[str, Any] = {"predicted_congestion": {"$exists": True}}
     if junction_name:
         query["junction_name"] = junction_name
     if corridor:
         query["corridor"] = corridor
 
-    cursor = (
-        db["prediction_records"]
-        .find(query)
-        .sort("target_time", DESCENDING)
-        .skip(skip)
-        .limit(limit)
-    )
-    return [_to_prediction_out(doc) for doc in cursor]
+    docs = repo.find_many(query, sort=[("target_time", DESCENDING)], skip=skip, limit=limit)
+    if not docs:
+        legacy_query: dict[str, Any] = {}
+        if junction_name:
+            legacy_query["junction_name"] = junction_name
+        if corridor:
+            legacy_query["corridor"] = corridor
+        docs = list(
+            db["prediction_records"]
+            .find(legacy_query)
+            .sort("target_time", DESCENDING)
+            .skip(skip)
+            .limit(limit)
+        )
+    return [_to_prediction_out(doc) for doc in docs]
 
 
 async def broadcast_traffic_update(event_type: str, payload: dict[str, Any]) -> None:
@@ -236,19 +289,27 @@ async def broadcast_traffic_update(event_type: str, payload: dict[str, Any]) -> 
 
 def _load_junction_history(db: Database, junction_id: str, junction_name: str, limit: int = 50) -> list[dict[str, Any]]:
     """Load recent historical traffic observations for a junction from MongoDB."""
-    cursor = (
-        db["traffic_records"]
-        .find({"$or": [{"junction_id": junction_id}, {"junction_name": junction_name}]})
-        .sort("recorded_at", DESCENDING)
-        .limit(limit)
+    repo = TrafficLogRepository(db)
+    docs = repo.find_many(
+        {"$or": [{"junction_id": junction_id}, {"junction_name": junction_name}]},
+        sort=[("recorded_at", DESCENDING)],
+        limit=limit,
     )
+    if not docs:
+        docs = list(
+            db["traffic_records"]
+            .find({"$or": [{"junction_id": junction_id}, {"junction_name": junction_name}]})
+            .sort("recorded_at", DESCENDING)
+            .limit(limit)
+        )
+
     history: list[dict[str, Any]] = []
-    for doc in cursor:
+    for doc in docs:
         history.append(
             {
-                "vehicle_count": int(doc.get("vehicle_count", 0)),
-                "occupancy_percent": float(doc.get("occupancy_percent", 0.0)),
-                "average_speed_kmh": doc.get("average_speed_kmh"),
+                "vehicle_count": _extract_vehicle_count(doc),
+                "occupancy_percent": _extract_occupancy(doc),
+                "average_speed_kmh": doc.get("average_speed_kmh", doc.get("avg_speed_kmh")),
                 "congestion_level": doc.get("congestion_level"),
                 "timestamp": doc.get("recorded_at") or doc.get("timestamp"),
             }
@@ -259,10 +320,10 @@ def _load_junction_history(db: Database, junction_id: str, junction_name: str, l
 def _to_intelligence_prediction_out(doc: dict[str, Any]) -> TrafficIntelligencePredictResponse:
     """Convert a MongoDB traffic_predictions document into TrafficIntelligencePredictResponse."""
     return TrafficIntelligencePredictResponse(
-        prediction_id=str(doc["_id"]) if doc.get("_id") is not None else doc.get("prediction_id"),
+        prediction_id=str(doc.get("id") or doc.get("_id") or doc.get("prediction_id")),
         traffic_record_id=doc.get("traffic_record_id"),
         junction_id=doc["junction_id"],
-        junction_name=doc["junction_name"],
+        junction_name=doc.get("junction_name") or doc["junction_id"],
         current_congestion_level=str(doc["current_congestion_level"]).upper(),
         predicted_congestion_level=str(doc["predicted_congestion_level"]).upper(),
         prediction_horizon=doc["prediction_horizon"],
@@ -284,6 +345,8 @@ def predict_traffic_intelligence(
     predictor: BaseCongestionPredictor | None = None,
 ) -> TrafficIntelligencePredictResponse:
     """Run traffic intelligence classification & prediction and persist to MongoDB."""
+    traffic_repo = TrafficLogRepository(db)
+    pred_repo = TrafficPredictionRepository(db)
     engine = TrafficIntelligenceEngine(predictor=predictor) if predictor is not None else traffic_intelligence_engine
     effective_junction_name = payload.junction_name or payload.junction_id
 
@@ -333,31 +396,43 @@ def predict_traffic_intelligence(
         result = engine.predict(feature_input)
 
     occupancy_percent = round(normalize_road_occupancy(effective_road_occupancy) * 100.0, 2)
+    avg_speed = payload.average_speed_kmh if payload.average_speed_kmh is not None else 0.0
     traffic_doc: dict[str, Any] = {
         "camera_id": effective_camera_id or payload.junction_id,
         "junction_id": result.junction_id,
         "junction_name": result.junction_name,
         "corridor": payload.corridor,
+        "vehicle_counts": {"total": effective_vehicle_count},
         "vehicle_count": effective_vehicle_count,
-        "average_speed_kmh": payload.average_speed_kmh if payload.average_speed_kmh is not None else 0.0,
+        "road_occupancy": occupancy_percent,
         "occupancy_percent": occupancy_percent,
+        "avg_speed_kmh": avg_speed,
+        "average_speed_kmh": avg_speed,
         "congestion_level": result.current_congestion_level.lower(),
         "recorded_at": result.timestamp,
         "timestamp": result.timestamp,
         "demo_tag": result.demo_tag,
         "video_summary_id": payload.video_summary_id,
     }
-    traffic_insert = db["traffic_records"].insert_one(traffic_doc)
-    traffic_record_id = str(traffic_insert.inserted_id)
+    created_traffic = traffic_repo.record_log(traffic_doc)
+    traffic_record_id = str(created_traffic["id"])
+    legacy_traffic_doc = dict(traffic_doc)
+    if ObjectId.is_valid(traffic_record_id):
+        legacy_traffic_doc["_id"] = ObjectId(traffic_record_id)
+    db["traffic_records"].insert_one(legacy_traffic_doc)
 
     prediction_doc: dict[str, Any] = {
+        "camera_id": effective_camera_id or payload.junction_id,
         "junction_id": result.junction_id,
         "junction_name": result.junction_name,
         "corridor": payload.corridor,
         "current_congestion_level": result.current_congestion_level,
+        "predicted_congestion": result.predicted_congestion_level.lower(),
         "predicted_congestion_level": result.predicted_congestion_level,
         "prediction_horizon": result.prediction_horizon,
         "horizon_minutes": result.horizon_minutes,
+        "target_time": result.timestamp + timedelta(minutes=result.horizon_minutes),
+        "confidence": result.model_confidence if result.model_confidence is not None else 0.75,
         "model_confidence": result.model_confidence,
         "is_demo": result.is_demo,
         "demo_tag": result.demo_tag,
@@ -369,10 +444,8 @@ def predict_traffic_intelligence(
         "timestamp": result.timestamp,
         "created_at": result.timestamp,
     }
-    prediction_insert = db["traffic_predictions"].insert_one(prediction_doc)
-    prediction_doc["_id"] = prediction_insert.inserted_id
-
-    return _to_intelligence_prediction_out(prediction_doc)
+    created_pred = pred_repo.record_prediction(prediction_doc)
+    return _to_intelligence_prediction_out(created_pred)
 
 
 def list_intelligence_predictions(
@@ -382,15 +455,10 @@ def list_intelligence_predictions(
     skip: int = 0,
 ) -> list[TrafficIntelligencePredictResponse]:
     """List persisted traffic intelligence predictions ordered by newest first."""
-    query: dict[str, Any] = {}
+    pred_repo = TrafficPredictionRepository(db)
+    query: dict[str, Any] = {"prediction_horizon": {"$exists": True}}
     if junction_id:
         query["junction_id"] = junction_id.strip()
 
-    cursor = (
-        db["traffic_predictions"]
-        .find(query)
-        .sort("timestamp", DESCENDING)
-        .skip(skip)
-        .limit(limit)
-    )
-    return [_to_intelligence_prediction_out(doc) for doc in cursor]
+    docs = pred_repo.find_many(query, sort=[("timestamp", DESCENDING)], skip=skip, limit=limit)
+    return [_to_intelligence_prediction_out(doc) for doc in docs]

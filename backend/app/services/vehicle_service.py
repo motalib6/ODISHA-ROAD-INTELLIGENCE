@@ -7,6 +7,7 @@ from pymongo import DESCENDING
 from pymongo.database import Database
 
 from app.core.exceptions import NotFoundException
+from app.repositories import CameraRepository, VehicleDetectionRepository
 from app.schemas.vehicle import (
     CameraVehicleStats,
     TrafficOccupancyCreate,
@@ -73,7 +74,7 @@ def _to_detection_out(doc: dict[str, Any]) -> VehicleDetectionOut:
     """Convert a MongoDB vehicle detection document into VehicleDetectionOut."""
     cat_raw = doc.get("category_counts")
     return VehicleDetectionOut(
-        id=str(doc.get("_id")),
+        id=str(doc.get("id") or doc.get("_id")),
         camera_id=doc["camera_id"],
         junction_name=doc.get("junction_name"),
         corridor=doc.get("corridor"),
@@ -101,10 +102,23 @@ def _to_occupancy_out(doc: dict[str, Any]) -> TrafficOccupancyOut:
     )
 
 
+def _camera_meta(camera: dict[str, Any] | None) -> tuple[str | None, str | None]:
+    """Extract (junction_name, corridor) from either GeoJSON or legacy camera docs."""
+    if not camera:
+        return None, None
+    location = camera.get("location") or {}
+    junction = camera.get("junction_name") or (location.get("junction_name") if isinstance(location, dict) else None)
+    corridor = camera.get("corridor") or (location.get("corridor") if isinstance(location, dict) else None)
+    return junction, corridor
+
+
 def record_detection(db: Database, payload: VehicleDetectionCreate) -> VehicleDetectionOut:
     """Persist a vehicle detection event and enrich location metadata from camera if available."""
-    camera = db["cameras"].find_one({"camera_id": payload.camera_id})
-    location = (camera or {}).get("location") or {}
+    cam_repo = CameraRepository(db)
+    det_repo = VehicleDetectionRepository(db)
+    camera = cam_repo.find_by_camera_id(payload.camera_id)
+    cam_junction, cam_corridor = _camera_meta(camera)
+
     detected_at = payload.detected_at or datetime.now(timezone.utc)
     normalized_counts = _normalize_category_counts(
         payload.vehicle_type,
@@ -114,8 +128,8 @@ def record_detection(db: Database, payload: VehicleDetectionCreate) -> VehicleDe
 
     doc: dict[str, Any] = {
         "camera_id": payload.camera_id,
-        "junction_name": payload.junction_name or location.get("junction_name"),
-        "corridor": payload.corridor or location.get("corridor"),
+        "junction_name": payload.junction_name or cam_junction,
+        "corridor": payload.corridor or cam_corridor,
         "vehicle_type": payload.vehicle_type,
         "count": payload.count,
         "confidence": payload.confidence,
@@ -125,9 +139,8 @@ def record_detection(db: Database, payload: VehicleDetectionCreate) -> VehicleDe
         "timestamp": detected_at,
         "demo_tag": None,
     }
-    result = db["vehicle_detections"].insert_one(doc)
-    doc["_id"] = result.inserted_id
-    return _to_detection_out(doc)
+    created = det_repo.record_detection(doc)
+    return _to_detection_out(created)
 
 
 def list_detections(
@@ -139,6 +152,11 @@ def list_detections(
     skip: int = 0,
 ) -> list[VehicleDetectionOut]:
     """List recent vehicle detections with optional camera, type, and corridor filters."""
+    det_repo = VehicleDetectionRepository(db)
+    if camera_id and not vehicle_type and not corridor:
+        docs = det_repo.list_by_camera(camera_id=camera_id, skip=skip, limit=limit)
+        return [_to_detection_out(doc) for doc in docs]
+
     query: dict[str, Any] = {}
     if camera_id:
         query["camera_id"] = camera_id
@@ -147,14 +165,8 @@ def list_detections(
     if corridor:
         query["corridor"] = corridor
 
-    cursor = (
-        db["vehicle_detections"]
-        .find(query)
-        .sort("detected_at", DESCENDING)
-        .skip(skip)
-        .limit(limit)
-    )
-    return [_to_detection_out(doc) for doc in cursor]
+    docs = det_repo.find_many(query, sort=[("detected_at", DESCENDING)], skip=skip, limit=limit)
+    return [_to_detection_out(doc) for doc in docs]
 
 
 def _aggregate_counts(docs: list[dict[str, Any]]) -> VehicleCategoryCounts:
@@ -185,20 +197,23 @@ def get_category_counts(
     corridor: str | None = None,
 ) -> VehicleCategoryCounts:
     """Aggregate vehicle category counts optionally filtered by camera_id or corridor."""
+    det_repo = VehicleDetectionRepository(db)
     query: dict[str, Any] = {}
     if camera_id:
         query["camera_id"] = camera_id
     if corridor:
         query["corridor"] = corridor
 
-    docs = list(db["vehicle_detections"].find(query))
+    docs = det_repo.find_many(query, limit=0)
     return _aggregate_counts(docs)
 
 
 def get_camera_vehicle_stats(db: Database, camera_id: str) -> CameraVehicleStats:
     """Compute aggregated vehicle detection stats for a specific camera."""
-    camera = db["cameras"].find_one({"camera_id": camera_id})
-    docs = list(db["vehicle_detections"].find({"camera_id": camera_id}).sort("detected_at", DESCENDING))
+    cam_repo = CameraRepository(db)
+    det_repo = VehicleDetectionRepository(db)
+    camera = cam_repo.find_by_camera_id(camera_id)
+    docs = det_repo.list_by_camera(camera_id=camera_id, limit=0)
     if not camera and not docs:
         raise NotFoundException(f"Camera '{camera_id}' not found")
 
@@ -209,11 +224,11 @@ def get_camera_vehicle_stats(db: Database, camera_id: str) -> CameraVehicleStats
     if docs:
         last_updated = docs[0].get("detected_at") or docs[0].get("timestamp")
 
-    location = (camera or {}).get("location") or {}
+    cam_junction, _ = _camera_meta(camera)
     return CameraVehicleStats(
         camera_id=camera_id,
         camera_name=(camera or {}).get("name"),
-        junction_name=location.get("junction_name") or (docs[0].get("junction_name") if docs else None),
+        junction_name=cam_junction or (docs[0].get("junction_name") if docs else None),
         total_vehicles=counts.total,
         average_speed_kmh=avg_speed,
         category_counts=counts,
@@ -223,13 +238,14 @@ def get_camera_vehicle_stats(db: Database, camera_id: str) -> CameraVehicleStats
 
 def record_occupancy(db: Database, payload: TrafficOccupancyCreate) -> TrafficOccupancyOut:
     """Persist a roadway/lane occupancy measurement."""
-    camera = db["cameras"].find_one({"camera_id": payload.camera_id})
-    location = (camera or {}).get("location") or {}
+    cam_repo = CameraRepository(db)
+    camera = cam_repo.find_by_camera_id(payload.camera_id)
+    cam_junction, _ = _camera_meta(camera)
     recorded_at = payload.recorded_at or datetime.now(timezone.utc)
 
     doc: dict[str, Any] = {
         "camera_id": payload.camera_id,
-        "junction_name": payload.junction_name or location.get("junction_name"),
+        "junction_name": payload.junction_name or cam_junction,
         "lane_id": payload.lane_id,
         "occupancy_percent": payload.occupancy_percent,
         "queue_length_m": payload.queue_length_m,

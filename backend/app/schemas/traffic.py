@@ -153,3 +153,77 @@ class TrafficIntelligencePredictResponse(BaseModel):
     analysis: dict[str, Any] = Field(default_factory=dict)
     video_summary_id: Optional[str] = None
     timestamp: datetime
+
+
+class TrafficLogCreate(BaseModel):
+    """Schema for writing a record to the `traffic_logs` collection."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    camera_id: str = Field(..., min_length=2, max_length=64)
+    junction_name: str = Field(..., min_length=2, max_length=120)
+    corridor: Optional[str] = Field(default=None, max_length=120)
+    vehicle_counts: dict[str, int] = Field(default_factory=dict)
+    road_occupancy: float = Field(default=0.0, ge=0.0, le=100.0)
+    congestion_level: CongestionLevel | Literal["LOW", "MEDIUM", "HIGH"] = CongestionLevel.LOW
+    average_speed_kmh: Optional[float] = Field(default=None, ge=0.0, le=200.0)
+    recorded_at: Optional[datetime] = None
+
+
+class TrafficLogOut(BaseModel):
+    """Persisted document from the `traffic_logs` collection."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    camera_id: str
+    junction_name: str
+    corridor: Optional[str] = None
+    vehicle_counts: dict[str, int] = Field(default_factory=dict)
+    road_occupancy: float = Field(default=0.0, ge=0.0, le=100.0)
+    congestion_level: str
+    average_speed_kmh: Optional[float] = None
+    recorded_at: datetime
+    created_at: datetime
+    demo_tag: Optional[str] = None
+
+
+class TrafficPredictionCreate(BaseModel):
+    """Schema for writing a prediction to the `traffic_predictions` collection."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    junction_id: str = Field(..., min_length=2, max_length=64)
+    junction_name: str = Field(..., min_length=2, max_length=120)
+    camera_id: Optional[str] = Field(default=None, max_length=64)
+    corridor: str = Field(default="bhubaneswar-primary", min_length=2, max_length=120)
+    horizon_minutes: int = Field(default=30, ge=5, le=1440)
+    current_congestion_level: Literal["LOW", "MEDIUM", "HIGH"] = "LOW"
+    predicted_congestion_level: Literal["LOW", "MEDIUM", "HIGH"] = "LOW"
+    model_confidence: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    predicted_speed_kmh: Optional[float] = Field(default=None, ge=0.0, le=200.0)
+    predicted_volume: Optional[int] = Field(default=None, ge=0)
+    factors: list[str] = Field(default_factory=list)
+    target_time: Optional[datetime] = None
+
+
+class TrafficPredictionOut(BaseModel):
+    """Persisted prediction from the `traffic_predictions` collection."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    junction_id: str
+    junction_name: str
+    camera_id: Optional[str] = None
+    corridor: str
+    horizon_minutes: int
+    current_congestion_level: str
+    predicted_congestion_level: str
+    model_confidence: Optional[float] = None
+    predicted_speed_kmh: Optional[float] = None
+    predicted_volume: Optional[int] = None
+    factors: list[str] = Field(default_factory=list)
+    target_time: Optional[datetime] = None
+    created_at: datetime
+    demo_tag: Optional[str] = None

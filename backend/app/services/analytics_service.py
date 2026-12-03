@@ -7,6 +7,12 @@ from typing import Any, Optional
 from pymongo.database import Database
 
 from app.models.domain import CameraStatus, CongestionLevel, DEMO_TAG, IncidentStatus
+from app.repositories import (
+    AccidentIncidentRepository,
+    CameraRepository,
+    TrafficLogRepository,
+    VehicleDetectionRepository,
+)
 from app.schemas.analytics import (
     CameraAnalyticsOut,
     DailyTrafficStatsOut,
@@ -32,6 +38,27 @@ def _peak_congestion(levels: list[str]) -> CongestionLevel:
     if any(str(lvl).lower() == CongestionLevel.MEDIUM.value for lvl in levels):
         return CongestionLevel.MEDIUM
     return CongestionLevel.LOW
+
+
+def _extract_traffic_vehicle_count(doc: dict[str, Any]) -> int:
+    if doc.get("vehicle_count") is not None:
+        return int(doc["vehicle_count"])
+    counts = doc.get("vehicle_counts")
+    if isinstance(counts, dict):
+        if counts.get("total") is not None:
+            return int(counts["total"])
+        return sum(int(v) for v in counts.values() if isinstance(v, (int, float)))
+    return 0
+
+
+def _load_traffic_docs(db: Database, corridor: Optional[str] = None) -> list[dict[str, Any]]:
+    query: dict[str, Any] = {}
+    if corridor:
+        query["corridor"] = corridor
+    docs = TrafficLogRepository(db).find_many(query, limit=0)
+    if not docs:
+        docs = list(db["traffic_records"].find(query))
+    return docs
 
 
 def _aggregate_vehicle_categories(detections: list[dict[str, Any]]) -> VehicleCategoryCounts:
@@ -86,19 +113,23 @@ def get_daily_traffic_stats(
         query["corridor"] = corridor
 
     records = [
-        r for r in db["traffic_records"].find(query)
+        r for r in _load_traffic_docs(db, corridor=corridor)
         if _to_utc_date_str(r.get("recorded_at") or r.get("timestamp")) == date_str
     ]
     detections = [
-        d for d in db["vehicle_detections"].find(query)
+        d for d in VehicleDetectionRepository(db).find_many(query, limit=0)
         if _to_utc_date_str(d.get("detected_at") or d.get("timestamp")) == date_str
     ]
 
-    total_from_records = sum(int(r.get("vehicle_count", 0)) for r in records)
+    total_from_records = sum(_extract_traffic_vehicle_count(r) for r in records)
     category_breakdown = _aggregate_vehicle_categories(detections)
     total_vehicles = max(total_from_records, category_breakdown.total)
 
-    speeds = [float(r["average_speed_kmh"]) for r in records if r.get("average_speed_kmh") is not None]
+    speeds = [
+        float(r.get("average_speed_kmh", r.get("avg_speed_kmh")))
+        for r in records
+        if r.get("average_speed_kmh") is not None or r.get("avg_speed_kmh") is not None
+    ]
     if not speeds:
         speeds = [float(d["speed_kmh"]) for d in detections if d.get("speed_kmh") is not None]
     avg_speed = round(sum(speeds) / len(speeds), 2) if speeds else 0.0
@@ -109,7 +140,7 @@ def get_daily_traffic_stats(
     for r in records:
         dt = r.get("recorded_at") or r.get("timestamp")
         if isinstance(dt, datetime):
-            hour_buckets[dt.strftime("%H:00")] += int(r.get("vehicle_count", 0))
+            hour_buckets[dt.strftime("%H:00")] += _extract_traffic_vehicle_count(r)
     peak_hour = max(hour_buckets, key=hour_buckets.get) if hour_buckets else None
 
     has_demo = any(r.get("demo_tag") == DEMO_TAG for r in records) or any(
@@ -150,14 +181,11 @@ def get_weekly_traffic_report(
     active_speeds = [day.average_speed_kmh for day in daily_stats if day.average_speed_kmh > 0]
     avg_speed = round(sum(active_speeds) / len(active_speeds), 2) if active_speeds else 0.0
 
-    query: dict[str, Any] = {}
-    if corridor:
-        query["corridor"] = corridor
     junction_volumes: dict[str, int] = defaultdict(int)
-    for rec in db["traffic_records"].find(query):
+    for rec in _load_traffic_docs(db, corridor=corridor):
         junction = rec.get("junction_name")
         if junction:
-            junction_volumes[str(junction)] += int(rec.get("vehicle_count", 0))
+            junction_volumes[str(junction)] += _extract_traffic_vehicle_count(rec)
     busiest_junction = max(junction_volumes, key=junction_volumes.get) if junction_volumes else None
 
     has_demo = any(day.demo_tag == DEMO_TAG for day in daily_stats)
@@ -175,12 +203,21 @@ def get_weekly_traffic_report(
 
 def get_incident_analytics(db: Database) -> IncidentAnalyticsOut:
     """Compute accident candidate verification and confidence analytics."""
-    accidents = list(db["accidents"].find({}))
+    accidents = AccidentIncidentRepository(db).find_many({}, limit=0)
+    if not accidents:
+        accidents = list(db["accidents"].find({}))
     total = len(accidents)
-    status_counts = Counter(str(doc.get("status", IncidentStatus.PENDING.value)) for doc in accidents)
+    status_counts = Counter(
+        str(doc.get("verification_status") or doc.get("status") or IncidentStatus.PENDING.value).lower()
+        for doc in accidents
+    )
     camera_counts = Counter(str(doc.get("camera_id", "unknown")) for doc in accidents)
 
-    confidences = [float(doc["confidence"]) for doc in accidents if doc.get("confidence") is not None]
+    confidences = [
+        float(doc.get("confidence_score", doc.get("confidence")))
+        for doc in accidents
+        if doc.get("confidence_score") is not None or doc.get("confidence") is not None
+    ]
     avg_conf = round(sum(confidences) / len(confidences), 4) if confidences else 0.0
 
     return IncidentAnalyticsOut(
@@ -196,14 +233,14 @@ def get_incident_analytics(db: Database) -> IncidentAnalyticsOut:
 
 def get_camera_analytics(db: Database) -> CameraAnalyticsOut:
     """Compute camera network health and corridor distribution analytics."""
-    cameras = list(db["cameras"].find({}))
+    cameras = CameraRepository(db).find_many({}, limit=0)
     total = len(cameras)
-    status_counts = Counter(str(doc.get("status", CameraStatus.ONLINE.value)) for doc in cameras)
+    status_counts = Counter(str(doc.get("status", CameraStatus.ONLINE.value)).lower() for doc in cameras)
 
     corridor_counts: Counter[str] = Counter()
     for cam in cameras:
         location = cam.get("location") or {}
-        corridor = location.get("corridor") or cam.get("corridor") or "Unassigned"
+        corridor = cam.get("corridor") or (location.get("corridor") if isinstance(location, dict) else None) or "Unassigned"
         corridor_counts[str(corridor)] += 1
 
     online_count = status_counts.get(CameraStatus.ONLINE.value, 0)

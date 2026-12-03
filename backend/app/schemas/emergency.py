@@ -61,3 +61,55 @@ class EmergencyRecordOut(BaseModel):
     simulation_notice: str = Field(default=DEFAULT_SIMULATION_NOTICE)
     created_at: datetime
     updated_at: Optional[datetime] = None
+
+
+class EmergencyEventCreate(BaseModel):
+    """Schema for creating a document in the `emergency_events` collection."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    incident_id: str = Field(..., min_length=2, max_length=64)
+    notification_status: str = Field(default="pending", max_length=40)
+    response_status: str = Field(default="prepared", max_length=40)
+    handoff_type: str = Field(default="108/112_simulated", max_length=64)
+    acknowledged_at: Optional[datetime] = None
+    resolved_at: Optional[datetime] = None
+    camera_id: Optional[str] = Field(default=None, max_length=64)
+    junction_name: Optional[str] = Field(default=None, max_length=120)
+    priority: str = Field(default="critical", max_length=32)
+    notes: Optional[str] = Field(default=None, max_length=500)
+
+
+class EmergencyEventUpdate(BaseModel):
+    """Partial update payload for an `emergency_events` document."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    notification_status: Optional[str] = Field(default=None, max_length=40)
+    response_status: Optional[str] = Field(default=None, max_length=40)
+    handoff_type: Optional[str] = Field(default=None, max_length=64)
+    acknowledged_at: Optional[datetime] = None
+    resolved_at: Optional[datetime] = None
+    notes: Optional[str] = Field(default=None, max_length=500)
+
+
+class EmergencyEventOut(BaseModel):
+    """Persisted document from the `emergency_events` collection."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    incident_id: str
+    notification_status: str
+    response_status: str
+    handoff_type: str
+    acknowledged_at: Optional[datetime] = None
+    resolved_at: Optional[datetime] = None
+    camera_id: Optional[str] = None
+    junction_name: Optional[str] = None
+    priority: Optional[str] = None
+    notes: Optional[str] = None
+    simulated: Literal[True] = True
+    simulation_notice: str = Field(default=DEFAULT_SIMULATION_NOTICE)
+    created_at: datetime
+    updated_at: Optional[datetime] = None

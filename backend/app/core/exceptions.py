@@ -6,6 +6,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pymongo.errors import ConnectionFailure, PyMongoError, ServerSelectionTimeoutError
 
 from app.core.logging import get_logger
 
@@ -57,6 +58,22 @@ class ConflictException(AppException):
         super().__init__(message=message, status_code=409, error_code="CONFLICT", details=details)
 
 
+class DatabaseUnavailableException(AppException):
+    """Raised when MongoDB is unreachable or fails to respond."""
+
+    def __init__(
+        self,
+        message: str = "Database service is temporarily unavailable",
+        details: Any | None = None,
+    ) -> None:
+        super().__init__(
+            message=message,
+            status_code=503,
+            error_code="DATABASE_UNAVAILABLE",
+            details=details,
+        )
+
+
 def _error_body(error_code: str, message: str, detail: Any, details: Any | None = None) -> dict[str, Any]:
     body: dict[str, Any] = {
         "error_code": error_code,
@@ -99,6 +116,43 @@ def register_exception_handlers(app: FastAPI) -> None:
         return JSONResponse(
             status_code=exc.status_code,
             content=_error_body("HTTP_ERROR", str(exc.detail), exc.detail),
+        )
+
+    @app.exception_handler(ServerSelectionTimeoutError)
+    @app.exception_handler(ConnectionFailure)
+    async def database_connection_exception_handler(
+        request: Request, exc: PyMongoError
+    ) -> JSONResponse:
+        logger.error(
+            "Database connection failure on %s %s (%s)",
+            request.method,
+            request.url.path,
+            type(exc).__name__,
+        )
+        return JSONResponse(
+            status_code=503,
+            content=_error_body(
+                "DATABASE_UNAVAILABLE",
+                "Database service is temporarily unavailable",
+                "Database service is temporarily unavailable",
+            ),
+        )
+
+    @app.exception_handler(PyMongoError)
+    async def pymongo_exception_handler(request: Request, exc: PyMongoError) -> JSONResponse:
+        logger.error(
+            "Database operation error on %s %s (%s)",
+            request.method,
+            request.url.path,
+            type(exc).__name__,
+        )
+        return JSONResponse(
+            status_code=503,
+            content=_error_body(
+                "DATABASE_ERROR",
+                "A database error occurred while processing the request",
+                "A database error occurred while processing the request",
+            ),
         )
 
     @app.exception_handler(Exception)

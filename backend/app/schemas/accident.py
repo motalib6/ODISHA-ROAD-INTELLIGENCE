@@ -6,6 +6,7 @@ from typing import Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.models.domain import IncidentStatus, UserRole
+from app.schemas.common import GeoJSONPoint
 
 
 class GPSLocation(BaseModel):
@@ -119,3 +120,42 @@ class AccidentVideoAnalysisResponse(BaseModel):
     candidates: list[AccidentCandidateOut] = Field(default_factory=list)
     verification_required: bool = True
     limitations_summary: str
+
+
+class AccidentIncidentCreate(BaseModel):
+    """Schema for creating a document in the `accident_incidents` collection."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    incident_id: Optional[str] = Field(default=None, max_length=64)
+    camera_id: str = Field(..., min_length=2, max_length=64)
+    location: GeoJSONPoint
+    incident_type: str = Field(default="collision", min_length=2, max_length=64)
+    confidence_score: float = Field(..., ge=0.0, le=1.0)
+    evidence_reference: str = Field(..., min_length=3, max_length=512)
+    detection_timestamp: Optional[datetime] = None
+    verification_status: IncidentStatus = Field(default=IncidentStatus.PENDING)
+    verified_by: Optional[str] = Field(default=None, max_length=120)
+    verification_timestamp: Optional[datetime] = None
+    rejection_reason: Optional[str] = Field(default=None, max_length=300)
+
+
+class AccidentIncidentOut(BaseModel):
+    """Persisted document from the `accident_incidents` collection."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    incident_id: str
+    camera_id: str
+    location: GeoJSONPoint
+    incident_type: str
+    confidence_score: float = Field(..., ge=0.0, le=1.0)
+    evidence_reference: str
+    detection_timestamp: datetime
+    verification_status: IncidentStatus
+    verified_by: Optional[str] = None
+    verification_timestamp: Optional[datetime] = None
+    rejection_reason: Optional[str] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
