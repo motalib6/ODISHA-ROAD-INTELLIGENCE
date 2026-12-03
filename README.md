@@ -2,8 +2,7 @@
 
 **Code Relay 5.0 · IIT Bhubaneswar · Web2 Track — AI for Bharat**
 
-> **Live demo (free, public):** https://muse.ai/s/ai-powered-intelligent-traffic-tq6u9xaaxcxgxexh/ZASQJcq2iIR0Ffk6i_tTq0LMVmn_FN28aD9IaUvTD00
->
+> **Live demo (free, public):**
 > **Explainer video — English (2 min 56 s):** https://drive.google.com/file/d/1NNiGRBLsjCH3PPg6gQcO8BWMgxljAncy/view?usp=drivesdk
 >
 > **Explainer video — Hindi, female voice (3 min 14 s):** https://drive.google.com/file/d/1dh0FiLzHO9PSoaUMfztMTx1OCN_dS_ed/view?usp=drivesdk
