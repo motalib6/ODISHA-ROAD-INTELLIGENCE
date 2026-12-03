@@ -1,5 +1,15 @@
 # ODISHA ROAD INTELLIGENCE — AI-Powered Intelligent Traffic Management, Accident Detection & Emergency Response
 
+
+## Live Deployment
+
+- **Frontend (live website):** https://odisha-road-intelligence-frontend-ls3pqrp9u-motalib6.vercel.app/
+- **Backend API:** https://odisha-road-intelligence.onrender.com
+- **API docs (Swagger):** https://odisha-road-intelligence.onrender.com/docs
+- **Backend health:** https://odisha-road-intelligence.onrender.com/api/v1/health (returns status ok, database connected)
+- **Stack:** React + Vite frontend on Vercel (Hobby), FastAPI backend on Render (free tier), MongoDB Atlas M0 free cluster (Mumbai). Render free tier sleeps after 15 min idle — first request after idle can take ~1 min. CORS is configured for the Vercel domain.
+- **Status:** Frontend and backend are deployed and live. Frontend currently shows demo data while the full API integration patch is pending.
+
 **Code Relay 5.0 · IIT Bhubaneswar · Web2 Track — AI for Bharat**
 
 > **Live demo (free, public):**
