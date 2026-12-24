@@ -1,15 +1,5 @@
 # ODISHA ROAD INTELLIGENCE — AI-Powered Intelligent Traffic Management, Accident Detection & Emergency Response
 
-
-## Live Deployment
-
-- **Frontend (live website):** https://odisha-road-intelligence-frontend-ls3pqrp9u-motalib6.vercel.app/
-- **Backend API:** https://odisha-road-intelligence.onrender.com
-- **API docs (Swagger):** https://odisha-road-intelligence.onrender.com/docs
-- **Backend health:** https://odisha-road-intelligence.onrender.com/api/v1/health (returns status ok, database connected)
-- **Stack:** React + Vite frontend on Vercel (Hobby), FastAPI backend on Render (free tier), MongoDB Atlas M0 free cluster (Mumbai). Render free tier sleeps after 15 min idle — first request after idle can take ~1 min. CORS is configured for the Vercel domain.
-- **Status:** Frontend and backend are deployed and live. Frontend currently shows demo data while the full API integration patch is pending.
-
 **Code Relay 5.0 · IIT Bhubaneswar · Web2 Track — AI for Bharat**
 
 > **Live demo (free, public):**
@@ -197,3 +187,37 @@ Full API reference with `curl` examples and the WebSocket guide: [`backend/READM
 ## Team
 
 Code Relay 5.0 · IIT Bhubaneswar · Team — Nisha Parween (lead), Sk Motalib, and team. Built on the SMARTFLOW ODISHA project (GEC Hackathon 2026 PS-03).
+
+## Environment variables & API keys
+
+**No API key is required to run the demo.** Routing (OSRM) and geocoding
+(Nominatim) are free OpenStreetMap services. Keys only unlock optional
+features, and every integration shows **"Not configured"** in Settings until
+its key is set.
+
+> **Never paste a real key in chat, git, or a screenshot.** Keys live only in
+> `.env` / `.env.local` (git-ignored) or the hosting dashboard. Anything with
+> the `VITE_` prefix is public in the browser — secret keys (AI, SMS, payment,
+> database) stay in the **backend** `.env` only.
+
+| Variable | Where | Needed for | Free option |
+|---|---|---|---|
+| `VITE_API_BASE_URL` | frontend | Deployed backend URL (empty = OSRM + demo data) | Render/Railway free tier |
+| `VITE_MAP_TILE_URL` | frontend | Custom map tiles | OpenStreetMap (default, free) |
+| `VITE_TRAFFIC_API_KEY` | frontend | Live traffic layer (restrict by domain) | TomTom / HERE free tier |
+| `TRAFFIC_API_KEY` | backend | Live traffic (server-side, preferred) | TomTom / HERE free tier |
+| `SMS_API_KEY` | backend | SMS alerts | Fast2SMS (India) / Twilio trial |
+| `AI_API_KEY` | backend | AI chat / summarisation | Gemini free tier (AI Studio) |
+| `MONGODB_URI` / `DATABASE_URL` | backend | Database | MongoDB Atlas / Neon / Supabase free tier |
+| `JWT_SECRET_KEY` | backend | Auth token signing | Generate locally, never share |
+
+Setup:
+
+```bash
+cp frontend/.env.example frontend/.env.local   # frontend (optional)
+cp backend/.env.example backend/.env           # backend (optional)
+```
+
+**Vercel:** Project → Settings → Environment Variables → add
+`VITE_API_BASE_URL` (only after the backend is deployed) → Redeploy.
+Leave it unset for the current live demo so routing stays on free OSRM.

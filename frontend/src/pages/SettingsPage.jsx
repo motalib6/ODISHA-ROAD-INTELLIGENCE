@@ -24,6 +24,7 @@ import {
   RBAC_OPERATORS,
   SETTINGS_TABS,
 } from '../data/mockAdminData';
+import { integrationStatus } from '../config';
 
 const formatLogTimestamp = () => {
   const now = new Date();
@@ -664,7 +665,25 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              {/* CAD Webhook Endpoint & Ping Check */}
+                            {/* API keys / env integration status (honest, from src/config.js) */}
+              <div className="flex flex-col gap-space-xs p-space-sm rounded-lg bg-surface-container-low/60">
+                <span className="font-title-sm text-title-sm text-on-surface">
+                  API Keys &amp; Integrations (env)
+                </span>
+                {integrationStatus.map((item) => (
+                  <div key={item.name} className="flex items-center justify-between gap-space-xs">
+                    <span className="font-body-sm text-body-sm text-on-surface-variant">{item.name}</span>
+                    <span className={`font-telemetry-sm text-telemetry-sm ${item.configured ? 'text-secondary' : 'text-on-surface-variant'}`}>
+                      {item.configured ? 'Configured' : 'Not configured'} — {item.detail}
+                    </span>
+                  </div>
+                ))}
+                <span className="font-body-sm text-body-sm text-on-surface-variant">
+                  Keys go in .env / Vercel Environment Variables only — never in chat or git. See frontend/.env.example.
+                </span>
+              </div>
+
+{/* CAD Webhook Endpoint & Ping Check */}
               <div className="flex flex-col gap-space-xs p-space-sm rounded-lg bg-surface-container-low/60">
                 <div className="flex items-center justify-between">
                   <label
