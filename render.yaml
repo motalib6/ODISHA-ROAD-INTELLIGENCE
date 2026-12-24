@@ -1,0 +1,38 @@
+# Render Blueprint for Odisha Road Intelligence backend (light build).
+# NOTE: render.yaml only applies when creating the service via
+# "New > Blueprint" (or connecting this repo as a Blueprint). If the service
+# was created manually, set the same values in the Render dashboard:
+#   Root Directory: backend
+#   Build Command:  pip install -r requirements-render.txt
+#   Start Command:  uvicorn app.main:app --host 0.0.0.0 --port $PORT
+#   Health Check Path: /health
+services:
+  - type: web
+    name: odisha-road-intelligence-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements-render.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: ENVIRONMENT
+        value: production
+      - key: SEED_DEMO_DATA
+        value: "true"
+      - key: CORS_ORIGINS
+        value: https://odisha-road-intelligence-frontend.vercel.app,http://localhost:5173
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB_NAME
+        value: odisha_road_intelligence
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: TRAFFIC_API_KEY
+        sync: false
+      - key: SMS_API_KEY
+        sync: false
+      - key: AI_API_KEY
+        sync: false

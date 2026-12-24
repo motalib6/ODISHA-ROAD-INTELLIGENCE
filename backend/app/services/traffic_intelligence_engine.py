@@ -23,11 +23,58 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Mapping, Optional, Sequence
 
-import numpy as np
-import pandas as pd
-from sklearn.calibration import CalibratedClassifierCV
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.linear_model import LogisticRegression
+try:  # Optional ML deps: light deploys use the pure-Python rule-based baseline.
+    import numpy as np
+    import pandas as pd
+    from sklearn.calibration import CalibratedClassifierCV
+    from sklearn.ensemble import RandomForestClassifier
+    from sklearn.linear_model import LogisticRegression
+
+    ML_AVAILABLE = True
+except ImportError:  # pragma: no cover - light deploys
+    np = None  # type: ignore[assignment]
+    pd = None  # type: ignore[assignment]
+    CalibratedClassifierCV = None  # type: ignore[assignment,misc]
+    RandomForestClassifier = None  # type: ignore[assignment,misc]
+    LogisticRegression = None  # type: ignore[assignment,misc]
+    ML_AVAILABLE = False
+
+    class _NumpyShim:  # Minimal pure-Python stand-in for the rule-based baseline.
+        ndarray = list  # type: ignore[assignment]
+
+        @staticmethod
+        def clip(value, low, high):
+            return max(low, min(high, value))
+
+        @staticmethod
+        def isnan(value):
+            return value != value  # noqa: PLR0124 - NaN check without math import dance
+
+        @staticmethod
+        def mean(values):
+            vals = list(values)
+            return sum(vals) / len(vals) if vals else 0.0
+
+        @staticmethod
+        def array(values, dtype=None):
+            return [dtype(v) if dtype else v for v in values]
+
+        @staticmethod
+        def asarray(values, dtype=None):
+            return _NumpyShim.array(list(values), dtype=dtype)
+
+        @staticmethod
+        def max(values):
+            return max(values)
+
+        @staticmethod
+        def unique(values, return_counts=False):
+            uniq = sorted(set(values))
+            if return_counts:
+                return uniq, [list(values).count(u) for u in uniq]
+            return uniq
+
+    np = _NumpyShim()  # type: ignore[assignment]
 
 try:
     import xgboost as xgb  # type: ignore[import-untyped]
@@ -343,19 +390,20 @@ def analyze_historical_observations(
                 }
             )
 
-    df = pd.DataFrame(rows)
-    if df["timestamp"].notna().any():
-        df["_parsed_ts"] = pd.to_datetime(df["timestamp"], utc=True, errors="coerce")
-        df = df.sort_values(by=["_parsed_ts", "order"], kind="mergesort").reset_index(drop=True)
+    # Pure-Python sort/aggregate (no pandas needed on light deploys).
+    def _ts_key(row):
+        ts = row.get("timestamp")
+        return (0, str(ts)) if ts else (1, "")
 
-    counts = df["vehicle_count"].to_numpy(dtype=float)
-    occupancies = df["occupancy_ratio"].to_numpy(dtype=float)
+    rows = sorted(rows, key=lambda r: (_ts_key(r), r["order"]))
+    counts = [float(r["vehicle_count"]) for r in rows]
+    occupancies = [float(r["occupancy_ratio"]) for r in rows]
 
     mean_count = float(np.mean(counts))
     mean_occ = float(np.mean(occupancies))
 
-    window = min(3, len(df))
-    moving_avg = float(df["vehicle_count"].rolling(window=window, min_periods=1).mean().iloc[-1])
+    window = min(3, len(rows))
+    moving_avg = float(np.mean(counts[-window:])) if window else 0.0
 
     if len(counts) >= 2:
         # Compare latest observation against earlier observations
@@ -373,7 +421,7 @@ def analyze_historical_observations(
         trend_direction = "stable"
 
     return {
-        "count": int(len(df)),
+        "count": int(len(rows)),
         "mean_vehicle_count": round(mean_count, 2),
         "moving_avg_vehicle_count": round(moving_avg, 2),
         "mean_occupancy_ratio": round(mean_occ, 4),
@@ -668,7 +716,12 @@ class SklearnCongestionPredictor(BaseCongestionPredictor):
             return RandomForestClassifier(n_estimators=100, random_state=self._random_state)
         raise ValueError(f"Unsupported estimator_type: {self._estimator_type}")
 
-    def fit(self, X: np.ndarray | pd.DataFrame, y: Sequence[str]) -> "SklearnCongestionPredictor":
+    def fit(self, X, y: Sequence[str]) -> "SklearnCongestionPredictor":
+        if not ML_AVAILABLE:
+            raise ModelNotFittedError(
+                "scikit-learn is not installed on this deployment (light Render "
+                "build); use the rule-based baseline or full requirements.txt."
+            )
         """Fit the predictor on real labeled traffic observations."""
         X_arr = np.asarray(X, dtype=float)
         y_arr = np.asarray([str(label).upper() for label in y])
@@ -770,7 +823,7 @@ class XGBoostCongestionPredictor(BaseCongestionPredictor):
     def is_calibrated(self) -> bool:
         return self._is_calibrated
 
-    def fit(self, X: np.ndarray | pd.DataFrame, y: Sequence[str]) -> "XGBoostCongestionPredictor":
+    def fit(self, X, y: Sequence[str]) -> "XGBoostCongestionPredictor":
         X_arr = np.asarray(X, dtype=float)
         labels = [str(label).upper() for label in y]
         if len(X_arr) == 0 or len(X_arr) != len(labels):

@@ -9,10 +9,19 @@ from pathlib import Path
 from typing import Any, Callable
 import uuid
 
-import cv2
-import numpy as np
-import torch
-from ultralytics import YOLO
+try:  # Heavy ML deps are optional: light (Render free-tier) deploys run without them.
+    import cv2
+    import numpy as np
+    import torch
+    from ultralytics import YOLO
+
+    ML_AVAILABLE = True
+except ImportError:  # pragma: no cover - exercised on light deploys
+    cv2 = None  # type: ignore[assignment]
+    np = None  # type: ignore[assignment]
+    torch = None  # type: ignore[assignment]
+    YOLO = None  # type: ignore[assignment,misc]
+    ML_AVAILABLE = False
 
 from app.core.exceptions import AppException
 from app.core.logging import get_logger
@@ -105,7 +114,7 @@ def resolve_execution_device(use_gpu: bool = False) -> tuple[str, str | None]:
     if not use_gpu:
         return "cpu", None
 
-    if torch.cuda.is_available():
+    if torch is not None and torch.cuda.is_available():
         return "cuda", None
 
     warning = (
@@ -237,6 +246,18 @@ def _open_video_writer(
     )
 
 
+def _require_ml() -> None:
+    if not ML_AVAILABLE:
+        raise VideoDetectionError(
+            "Video detection ML dependencies (ultralytics/opencv/torch) are not "
+            "installed on this deployment. Install backend/requirements.txt on a "
+            "larger instance to enable YOLO video detection; the rest of the API "
+            "runs in demo mode.",
+            status_code=503,
+            error_code="ML_NOT_AVAILABLE",
+        )
+
+
 class VideoDetectionService:
     """YOLOv8 + OpenCV + ByteTrack road video vehicle detection and tracking service."""
 
@@ -284,6 +305,7 @@ class VideoDetectionService:
         cfg = config or DetectionConfig()
         src_path = Path(video_path)
 
+        _require_ml()
         if not src_path.exists() or not src_path.is_file():
             raise InvalidVideoError(f"Video file does not exist: {src_path}")
 

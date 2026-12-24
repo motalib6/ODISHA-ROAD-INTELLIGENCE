@@ -15,8 +15,12 @@ from pathlib import Path
 from typing import Any, Callable
 import uuid
 
-import cv2
-import numpy as np
+try:  # Optional heavy deps (see video_detection_service.ML_AVAILABLE).
+    import cv2
+    import numpy as np
+except ImportError:  # pragma: no cover - light deploys
+    cv2 = None  # type: ignore[assignment]
+    np = None  # type: ignore[assignment]
 
 from app.core.logging import get_logger
 from app.services.video_detection_service import (
@@ -27,6 +31,7 @@ from app.services.video_detection_service import (
     VEHICLE_CLASS_MAP,
     VideoDetectionError,
     VideoProcessingError,
+    ML_AVAILABLE,
     _open_video_writer,
     resolve_execution_device,
 )
@@ -675,9 +680,12 @@ class AccidentDetectionService:
         if model_factory is not None:
             self._model_factory = model_factory
         else:
-            from ultralytics import YOLO
+            def _lazy_factory(path):
+                from ultralytics import YOLO
 
-            self._model_factory = lambda path: YOLO(path)
+                return YOLO(path)
+
+            self._model_factory = _lazy_factory
 
     def analyze_video(
         self,
@@ -696,6 +704,12 @@ class AccidentDetectionService:
                 `candidates_detected`, `candidates`, `verification_required`,
                 `limitations_summary`.
         """
+        if not ML_AVAILABLE:
+            raise VideoDetectionError(
+                "Accident detection ML dependencies are not installed on this "
+                "deployment (light Render build). Use full requirements.txt on "
+                "a larger instance; API otherwise runs in demo mode.",
+                status_code=503, error_code="ML_NOT_AVAILABLE")
         cfg = config or AccidentDetectionConfig()
         src_path = Path(video_path)
 

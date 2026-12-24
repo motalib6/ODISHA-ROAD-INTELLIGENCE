@@ -170,7 +170,7 @@ Full API reference with `curl` examples and the WebSocket guide: [`backend/READM
 ## Deploy free (Vercel + Render + Atlas)
 
 1. **MongoDB Atlas** — free account → free cluster → database user (strong password) → Network Access allows the backend (0.0.0.0/0 for a prototype, protected by a strong password + least-privilege user) → copy the Python connection string.
-2. **Render backend** — New → Web Service → this repo → Root Directory `backend` → Python, Free instance → Build `pip install -r requirements.txt` → Start `uvicorn app.main:app --host 0.0.0.0 --port $PORT` → set env vars from `backend/.env.example` (`MONGODB_URI`, `MONGODB_DB_NAME`, `JWT_SECRET_KEY`, `CORS_ORIGINS`, `SEED_DEMO_DATA`) → test `/health` and `/docs`.
+2. **Render backend** — New → Web Service → this repo → Root Directory `backend` → Python, Free instance → Build `pip install -r requirements-render.txt` (light build — full `requirements.txt` pulls ultralytics/torch/opencv and fails/times out on Render free tier) → Start `uvicorn app.main:app --host 0.0.0.0 --port $PORT` → set env vars from `backend/.env.example` (`MONGODB_URI`, `MONGODB_DB_NAME`, `JWT_SECRET_KEY`, `CORS_ORIGINS`, `SEED_DEMO_DATA`) → test `/health` and `/docs`.
 3. **Vercel frontend** — Import this repo → Root Directory `frontend` → Framework Vite → Build `npm run build`, Output `dist` → env var `VITE_API_BASE_URL=https://YOUR-BACKEND.onrender.com` → deploy → add the Vercel domain to backend `CORS_ORIGINS` and redeploy the backend.
 4. **Verify on the public URL** — login, dashboard, cameras, traffic intelligence, accident verify/reject, route planner, emergency desk, WebSocket updates, MongoDB persistence after a backend restart. Confirm DEMO data is visibly labelled.
 
@@ -221,3 +221,27 @@ cp backend/.env.example backend/.env           # backend (optional)
 **Vercel:** Project → Settings → Environment Variables → add
 `VITE_API_BASE_URL` (only after the backend is deployed) → Redeploy.
 Leave it unset for the current live demo so routing stays on free OSRM.
+
+
+### Render deploy fix (light build)
+
+The full `backend/requirements.txt` includes ultralytics + torch + OpenCV +
+pandas + scikit-learn, which is too heavy for Render's free tier (build
+timeout / out of memory) and previously also crashed app import when those
+packages were absent. Now:
+
+- `backend/requirements-render.txt` — light deps only (FastAPI, uvicorn,
+  pymongo, auth, httpx). ML imports are optional/lazy in code; video/accident
+  ML endpoints return `503 ML_NOT_AVAILABLE` on the light build, everything
+  else (auth, cameras, rule-based traffic baseline, OSRM routes, emergency
+  demo, analytics) runs normally.
+- `render.yaml` (repo root) — Blueprint: rootDir `backend`, build
+  `pip install -r requirements-render.txt`, start
+  `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check `/health`,
+  Python 3.12.7, secret env vars as `sync: false` placeholders.
+- **If your Render service was created manually**, `render.yaml` does not
+  auto-apply — set Root Directory `backend`, Build Command
+  `pip install -r requirements-render.txt`, Start Command as above, and
+  Health Check Path `/health` in the Render dashboard, then Manual Deploy.
+- ML features (YOLO video/accident detection, sklearn predictor) need a
+  bigger instance with full `requirements.txt`.
