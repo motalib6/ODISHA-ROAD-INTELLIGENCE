@@ -162,7 +162,7 @@ export default function TrafficIntelligencePage() {
             <div className="flex flex-wrap items-center gap-space-xs">
               <span className="px-space-sm py-0.5 rounded-full bg-surface-container-high text-primary font-badge-label text-badge-label tracking-wider uppercase flex items-center gap-1.5 shadow-sm">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                Predictive Engine: LSTM + GNN v2.4 (TensorRT)
+                Predictive Engine: Simulated LSTM+GNN prototype (demo)
               </span>
               <span className="px-space-sm py-0.5 rounded-full bg-surface-container-high text-tertiary font-badge-label text-badge-label tracking-wider uppercase">
                 Horizon: {horizon}
@@ -698,7 +698,7 @@ export default function TrafficIntelligencePage() {
                 </div>
                 <div className="flex items-center gap-1.5 text-tertiary">
                   <span className="w-3 h-0.5 border-t-2 border-dashed border-tertiary" />
-                  <span>AI Predicted (LSTM-GNN)</span>
+                  <span>Simulated forecast (demo model)</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-on-surface-variant">
                   <span className="w-3 h-2 bg-surface-container-highest rounded-sm" />

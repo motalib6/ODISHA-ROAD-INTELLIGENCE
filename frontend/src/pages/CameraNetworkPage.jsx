@@ -148,7 +148,7 @@ export default function CameraNetworkPage() {
       <div className="flex flex-col gap-space-sm mb-space-lg">
         {/* Notice Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 px-space-md py-space-xs rounded-xl bg-surface-container-high/80 backdrop-blur-xl shadow-md">
-          <div className="flex items-center gap-space-sm">
+          <div className="flex items-center gap-space-sm flex-wrap min-w-0">
             <span className="relative flex h-2.5 w-2.5 shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary" />
@@ -163,7 +163,7 @@ export default function CameraNetworkPage() {
             </span>
             <span className="text-outline-variant">|</span>
             <span className="flex items-center gap-space-xs">
-              <Cpu className="w-3.5 h-3.5 text-tertiary" /> TensorRT INT8 Runtime
+              <Cpu className="w-3.5 h-3.5 text-tertiary" /> Simulated edge runtime (demo)
             </span>
           </div>
         </div>
@@ -651,7 +651,7 @@ export default function CameraNetworkPage() {
                   <span className="h-2 w-2 rounded-full bg-error" /> Signal Severed
                 </span>
               </div>
-              <div className="flex items-center gap-space-sm">
+              <div className="flex items-center gap-space-sm flex-wrap min-w-0">
                 <span>
                   RTSP City Mesh: <strong className="text-secondary">Active</strong>
                 </span>

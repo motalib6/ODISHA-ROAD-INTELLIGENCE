@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   BarChart3,
@@ -77,7 +77,21 @@ const INITIAL_NOTIFICATIONS = [
   },
 ];
 
+const SEARCH_TARGETS = [
+  ...NAV_ITEMS.map((i) => ({ label: i.label, to: i.to })),
+  { label: 'Rasulgarh Square junction', to: '/traffic-intelligence' },
+  { label: 'Khandagiri Chowk junction', to: '/traffic-intelligence' },
+  { label: 'Jayadev Vihar junction', to: '/traffic-intelligence' },
+  { label: 'Patia / Infocity junction', to: '/traffic-intelligence' },
+  { label: 'Master Canteen Square junction', to: '/live-traffic' },
+  { label: 'Camera network CAM-BBS', to: '/camera-network' },
+  { label: 'Emergency desk 108 ambulance', to: '/emergency-desk' },
+  { label: 'Accident detection incidents', to: '/accident-detection' },
+];
+
 export default function DashboardLayout() {
+  const navigate = useNavigate();
+  const [searchOpen, setSearchOpen] = useState(false);
   const { isDark, toggleTheme } = useTheme();
   const liveClock = useLiveClock();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -241,7 +255,7 @@ export default function DashboardLayout() {
                 <select
                   value={selectedCorridor}
                   onChange={(e) => setSelectedCorridor(e.target.value)}
-                  aria-label="Select monitoring corridor"
+                  aria-label="Select monitoring corridor" title="Corridor context only — demo dataset is not filtered by corridor yet"
                   className="appearance-none bg-surface-container-high text-on-surface font-title-sm text-body-sm sm:text-title-sm pl-space-sm pr-8 py-space-xs rounded-lg cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary/50"
                 >
                   {CORRIDORS.map((corridor) => (
@@ -272,10 +286,43 @@ export default function DashboardLayout() {
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => { setSearchQuery(e.target.value); setSearchOpen(true); }}
+                onFocus={() => setSearchOpen(true)}
+                onBlur={() => setTimeout(() => setSearchOpen(false), 150)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    const hit = SEARCH_TARGETS.find((s) =>
+                      s.label.toLowerCase().includes(searchQuery.trim().toLowerCase())
+                    );
+                    if (hit) { navigate(hit.to); setSearchOpen(false); }
+                  }
+                }}
                 placeholder="Search junction, camera ID, incident #..."
                 className="w-full bg-surface-container-high/80 text-on-surface placeholder:text-on-surface-variant pl-8 pr-space-sm py-space-xs rounded-lg font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
               />
+              {searchOpen && searchQuery.trim() && (
+                <div className="absolute top-full mt-1 left-0 right-0 rounded-lg bg-surface-container-high shadow-xl border border-outline-variant/30 overflow-hidden z-50">
+                  {SEARCH_TARGETS.filter((s) =>
+                    s.label.toLowerCase().includes(searchQuery.trim().toLowerCase())
+                  ).slice(0, 6).map((s) => (
+                    <button
+                      key={s.label}
+                      type="button"
+                      onMouseDown={() => { navigate(s.to); setSearchOpen(false); }}
+                      className="block w-full text-left px-space-sm py-space-xs font-body-sm text-body-sm text-on-surface hover:bg-surface-bright"
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                  {SEARCH_TARGETS.filter((s) =>
+                    s.label.toLowerCase().includes(searchQuery.trim().toLowerCase())
+                  ).length === 0 && (
+                    <div className="px-space-sm py-space-xs font-body-sm text-body-sm text-on-surface-variant">
+                      No results for &quot;{searchQuery}&quot;
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Live IST Clock */}

@@ -463,7 +463,7 @@ export default function EmergencyDeskPage() {
           </div>
 
           {/* Filter Tabs */}
-          <div className="grid grid-cols-3 gap-space-xs p-space-xs rounded-lg bg-surface-container-lowest/80">
+          <div className="grid grid-cols-3 gap-space-xs p-space-xs rounded-lg bg-surface-container-lowest/80 min-w-0 [&>*]:min-w-0 [&>*]:break-words">
             {[
               { key: 'all', label: `All (${counts.all})` },
               { key: 'pending', label: `Pending (${counts.pending})` },

@@ -294,8 +294,8 @@ export const INITIAL_WORKFLOW_LOG = [
 ];
 
 export const ANALYTICS_DATE_RANGES = [
-  'Last 30 Days (01 Nov - 01 Dec 2026)',
-  'Last 7 Days (24 Nov - 01 Dec 2026)',
+  'Last 30 Days',
+  'Last 7 Days',
   'Q3 FY2026-27 Comprehensive',
   'Year to Date (YTD 2026)',
 ];
@@ -322,11 +322,11 @@ export const ANALYTICS_SEVERITIES = [
 ];
 
 export const WEEKLY_SLA_SERIES = [
-  { week: 'W1: Nov 01-07', critical: 7, moderate: 13, minor: 12, sla: 5.4 },
-  { week: 'W2: Nov 08-14', critical: 5, moderate: 10, minor: 14, sla: 4.8 },
-  { week: 'W3: Nov 15-21', critical: 3, moderate: 8, minor: 10, sla: 3.9 },
-  { week: 'W4: Nov 22-28', critical: 2, moderate: 6, minor: 9, sla: 3.6 },
-  { week: 'Nov 29-Dec 01', critical: 1, moderate: 5, minor: 7, sla: 3.4 },
+  { week: 'Week 1', critical: 7, moderate: 13, minor: 12, sla: 5.4 },
+  { week: 'Week 2', critical: 5, moderate: 10, minor: 14, sla: 4.8 },
+  { week: 'Week 3', critical: 3, moderate: 8, minor: 10, sla: 3.9 },
+  { week: 'Week 4', critical: 2, moderate: 6, minor: 9, sla: 3.6 },
+  { week: 'This week', critical: 1, moderate: 5, minor: 7, sla: 3.4 },
 ];
 
 export const ARTERIAL_PERFORMANCE_ROWS = [
@@ -450,7 +450,7 @@ export const COMPLIANCE_DOSSIERS = [
   {
     id: 'dossier-1',
     title: 'Bhubaneswar Urban Mobility & Safety Monthly Audit',
-    subtitle: 'Cycle: 01 Nov – 30 Nov 2026 • Published Dec 01',
+    subtitle: 'Cycle: last 30 days • Demo report',
     format: 'PDF (14.2 MB)',
     recipient: 'Odisha State Road Transport Corp (OSRTC)',
     status: 'Ready • Signed',

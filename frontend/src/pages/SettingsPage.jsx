@@ -351,7 +351,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Configuration Deck Navigation Pills */}
-      <div className="flex items-center gap-space-xs overflow-x-auto py-space-sm mt-space-xs">
+      <div className="flex items-center gap-space-xs overflow-x-auto flex-nowrap [&>*]:shrink-0 py-space-sm mt-space-xs max-w-full">
         {SETTINGS_TABS.map((tab) => {
           const Icon = TAB_ICONS[tab.id] || SlidersHorizontal;
           const isActive = activeTab === tab.id;

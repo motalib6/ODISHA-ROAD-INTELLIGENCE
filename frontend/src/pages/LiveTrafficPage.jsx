@@ -957,7 +957,7 @@ export default function LiveTrafficPage() {
                 Jetson Orin 64GB
               </span>
             </div>
-            <div className="grid grid-cols-3 gap-space-xs text-center">
+            <div className="grid grid-cols-3 gap-space-xs text-center min-w-0 [&>*]:min-w-0 [&>*]:break-words">
               <div className="p-space-xs rounded-xl bg-surface-container flex flex-col items-center">
                 <span className="font-telemetry-sm text-telemetry-sm text-on-surface-variant">
                   CPU LOAD

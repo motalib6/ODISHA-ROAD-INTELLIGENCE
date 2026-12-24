@@ -48,8 +48,8 @@ import {
 } from '../data/mockAdminData';
 
 const DATE_MULTIPLIER = {
-  'Last 30 Days (01 Nov - 01 Dec 2026)': 1,
-  'Last 7 Days (24 Nov - 01 Dec 2026)': 0.28,
+  'Last 30 Days': 1,
+  'Last 7 Days': 0.28,
   'Q3 FY2026-27 Comprehensive': 2.85,
   'Year to Date (YTD 2026)': 9.4,
 };
@@ -541,7 +541,7 @@ export default function AnalyticsReportsPage() {
           </div>
           <div className="mt-space-md pt-space-xs flex flex-col gap-1.5">
             <div className="flex items-center justify-between text-telemetry-sm font-telemetry-sm">
-              <span className="text-secondary font-semibold">+2.1% Post TensorRT Opt</span>
+              <span className="text-secondary font-semibold">+2.1% (simulated, demo data)</span>
               <span className="text-on-surface-variant">Recall: 97.4%</span>
             </div>
             <div className="w-full bg-surface-container-highest rounded-full h-1.5 overflow-hidden">
@@ -625,7 +625,7 @@ export default function AnalyticsReportsPage() {
             <div className="w-full h-72 relative bg-surface-container-lowest/50 rounded-lg p-space-sm flex flex-col">
               <div className="self-center mb-1 bg-surface-container-high/90 backdrop-blur-md px-space-sm py-1 rounded-md shadow-md flex items-center gap-1 text-telemetry-sm font-telemetry-sm">
                 <Zap className="w-3.5 h-3.5 text-primary" />
-                <span className="text-on-surface">12 Nov: Green Wave Active (NH-16)</span>
+                <span className="text-on-surface">Recent: Green Wave Active (NH-16) (demo)</span>
               </div>
               <div className="flex-1 min-h-0">
                 <ResponsiveContainer width="100%" height="100%">
@@ -654,7 +654,7 @@ export default function AnalyticsReportsPage() {
                     <Tooltip content={<CustomAnalyticsTooltip />} />
                     <ReferenceLine
                       yAxisId="left"
-                      x="W2: Nov 08-14"
+                      x="Week 2"
                       stroke="#4cd7f5"
                       strokeDasharray="4 4"
                       strokeOpacity={0.5}
