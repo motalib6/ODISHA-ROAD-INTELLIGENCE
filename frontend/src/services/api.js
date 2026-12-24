@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { config } from '../config';
 
-const API_BASE_URL = config.apiBaseUrl || 'http://localhost:8000/api/v1';
+const API_BASE_URL = config.apiBaseUrl;
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -154,13 +154,13 @@ export const trafficApi = {
     ),
 
   planSmartRoute: async (payload) => {
-    // Only call the backend when a real API URL is configured. In production
-    // without VITE_API_BASE_URL the default localhost backend is unreachable,
-    // so go straight to live OSRM routing instead of timing out.
+    // Try the live backend first, but cap the wait: Render free tier cold
+    // starts can take ~a minute, so after 8s fall back to live OSRM routing
+    // instead of blocking the UI.
     if (config.apiBaseUrl) {
       try {
         const response = await apiClient.post('/routes/intelligence/plan', payload, {
-          timeout: 6000,
+          timeout: 8000,
         });
         return response.data;
       } catch {
